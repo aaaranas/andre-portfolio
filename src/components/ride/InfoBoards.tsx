@@ -34,7 +34,6 @@ export function SideStreets() {
               </ol>
             </li>
           ))}
-          <li><a className="btn is-solid" href="/os#work">Open the notebooks and workflows</a></li>
         </ul>
       </div>
     </Board>
@@ -159,7 +158,6 @@ export function Terminus() {
             <li><a href={`mailto:${personal.email}`}>{personal.email}</a></li>
             <li><a href={personal.githubUrl} target="_blank" rel="noopener noreferrer">{personal.github}</a></li>
             <li><a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé (PDF)</a></li>
-            <li><a href="/os">AMA-OS, the full archive</a></li>
           </ul>
         </aside>
       </div>

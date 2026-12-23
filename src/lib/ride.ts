@@ -14,7 +14,6 @@ export const STOPS = [
   { id: "komyut-ta-bai", name: "Komyut" },
   { id: "irregskolar", name: "IrregSkolar" },
   { id: "san-bidet-cebu", name: "San Bidet" },
-  { id: "dugos", name: "DugOS" },
   { id: "side-streets", name: "Data + AI" },
   { id: "experience", name: "Trip log" },
   { id: "papers", name: "Papers" },
@@ -30,6 +29,5 @@ export const PLAYABLE = [
   "komyut-ta-bai",
   "irregskolar",
   "san-bidet-cebu",
-  "dugos",
 ] as const satisfies readonly StopId[];
 export type PlayableId = (typeof PLAYABLE)[number];

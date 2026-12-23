@@ -26,8 +26,6 @@ const RIDERS: Record<PlayableId, { skin: string; shirt: string; prop: React.Reac
     prop: <g><path d="M2 5 16-1l14 6-14 6Z" fill={INK} /><path d="M28 5v9" stroke="#ffc914" strokeWidth="2" /></g> },
   "san-bidet-cebu": { skin: "#e0a878", shirt: "#18a6b8",
     prop: <g stroke="#dff6fa" strokeWidth="3" fill="none"><path d="M24 32V20l7-4" /><path d="M33 13l4-3M34 17h5" strokeWidth="1.6" /></g> },
-  dugos: { skin: "#a9693f", shirt: "#26262b",
-    prop: <g><rect x="16" y="19" width="19" height="12" rx="1.5" fill="#0000aa" stroke={CHROME} /><path d="M19 23h7M19 27h4" stroke="#fff" strokeWidth="1.6" /></g> },
 };
 
 function Wheel({ cx, spin }: { cx: number; spin: MotionValue<number> }) {
@@ -85,8 +83,8 @@ export default function Jeep({
         {/* cabin, seen through the windows */}
         <path d="M30 48H346l24 58H30Z" fill="#33405f" />
         <path d="M36 92H300" stroke="#8d2b26" strokeWidth="12" />
-        {WINDOWS.map((x, i) => {
-          const id = PLAYABLE[i];
+        {PLAYABLE.map((id, i) => {
+          const x = WINDOWS[i];
           const r = RIDERS[id];
           return (
             <g key={id} clipPath={`url(#j-win-${i})`}>

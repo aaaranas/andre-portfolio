@@ -32,7 +32,6 @@ import FragDemo from "./stops/Frag";
 import KomyutDemo from "./stops/Komyut";
 import IrregDemo from "./stops/Irreg";
 import BidetDemo from "./stops/Bidet";
-import DugosDemo from "./stops/Dugos";
 
 const DEMOS: Record<PlayableId, { skin: string; Demo: () => React.ReactNode }> = {
   pitik: { skin: "pitik", Demo: PitikDemo },
@@ -40,7 +39,6 @@ const DEMOS: Record<PlayableId, { skin: string; Demo: () => React.ReactNode }> =
   "komyut-ta-bai": { skin: "komyut", Demo: KomyutDemo },
   irregskolar: { skin: "irreg", Demo: IrregDemo },
   "san-bidet-cebu": { skin: "bidet", Demo: BidetDemo },
-  dugos: { skin: "dugos", Demo: DugosDemo },
 };
 
 function subscribeMode(cb: () => void) {
@@ -245,6 +243,7 @@ export default function Ride() {
   return (
     <RideContext.Provider value={ctx}>
       <div className="ride">
+        <a className="skip" href="#pitik" onClick={(e) => visit(e, "pitik")}>Skip to the projects</a>
         <World progress={progress} distance={distance} />
         <div className="road" aria-hidden="true"><motion.i style={{ x: dashes }} /></div>
 
@@ -277,7 +276,7 @@ export default function Ride() {
                 <p>{personal.bio}</p>
                 <div className="hero-cta">
                   <a className="btn is-big" href="#pitik" onClick={(e) => visit(e, "pitik")}>Sakay na! Hop on</a>
-                  <a className="btn is-paper" href="/os">Skip the ride, open AMA-OS</a>
+                  <a className="btn is-paper" href="#experience" onClick={(e) => visit(e, "experience")}>Skip to my experience</a>
                 </div>
                 <p className="hero-hint">Scroll to drive. Play the demo at a stop and its passenger gets on.</p>
               </div>

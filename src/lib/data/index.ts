@@ -1,12 +1,4 @@
-/**
- * Everything, in one import.
- *
- * Use this from the server and from the shell app, which genuinely needs all
- * of it. Client components that render one domain should import that domain's
- * module directly — `@/lib/data/projects`, `@/lib/data/analytics`, … — so a
- * window only ships the data it shows. The notebooks alone are a third of the
- * total, and nobody opening /experience should download them.
- */
+/** Everything, in one import. Client code should import the one module it needs. */
 export * from "./personal";
 export * from "./projects";
 export * from "./skills";

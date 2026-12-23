@@ -1,4 +1,4 @@
-export type ProjectCategory = "Product" | "Civic Tech" | "Client" | "Systems";
+export type ProjectCategory = "Product" | "Civic Tech" | "Client";
 
 export type Project = {
   id: string;
@@ -47,7 +47,9 @@ export const projects: Project[] = [
     role: "Solo Dev",
     highlight: "Local-first PWA",
     github: "https://github.com/aaaranas/pitik",
-    live: "https://pitik-orcin.vercel.app",
+    // pitik-orcin.vercel.app returns 404, and pitik.vercel.app is a different app.
+    // Put the current address here and the board shows its button again.
+    live: "",
   },
   {
     id: "frag-avenue",
@@ -104,7 +106,7 @@ export const projects: Project[] = [
     role: "Solo Dev",
     highlight: "WIP · Civic tech",
     github: "https://github.com/aaaranas/komyut-ta-bai",
-    live: "https://komyut-ta-bai.vercel.app",
+    live: "https://komyut-ta-bai-cebu.vercel.app",
   },
   {
     id: "irregskolar",
@@ -158,37 +160,6 @@ export const projects: Project[] = [
     role: "Sole Full Stack",
     highlight: "Flutter · 6 platforms",
     github: "https://github.com/aaaranas/san-bidet-cebu",
-    live: "https://san-bidet-cebu-admin.vercel.app",
-  },
-  {
-    id: "dugos",
-    name: "DugOS",
-    repo: "aaaranas/DugOS",
-    category: "Systems",
-    tagline: "A 32-bit operating system booted from scratch — no host OS, no libc",
-    description:
-      "A freestanding x86 operating system for CMSC 125 that boots directly through GRUB 2 into 32-bit protected mode and takes full control of the hardware. Sets up a 5-entry GDT and a 256-entry IDT, handles CPU exceptions 0–31, remaps the 8259A PIC so hardware IRQs land on vectors 32–47, and drives a PS/2 keyboard off IRQ1 through a scan-code ring buffer into an interactive shell with line editing and hardware VGA cursor tracking. Implements the MINIX 3.1.0 boot sequence and an in-memory FAT file system with linked allocation — fwrite, fread, fedit, fdel, rename, copy — plus directory operations and a graceful ACPI power-off. Built with a team of four.",
-    metrics: [
-      "Boots bare metal in QEMU via GRUB 2 Multiboot",
-      "GDT + 256-entry IDT + 8259A PIC remap",
-      "FAT file system and shell written from scratch",
-    ],
-    stack: [
-      "C (freestanding)",
-      "NASM x86",
-      "GNU Make",
-      "GRUB 2 Multiboot",
-      "QEMU",
-      "i386 protected mode",
-    ],
-    role: "Team of 4",
-    highlight: "Bare metal",
-    github: "https://github.com/aaaranas/DugOS",
-    live: "",
+    live: "https://san-bidet-cebu.vercel.app",
   },
 ];
-
-/** Categories that actually have projects — drives the filter row. */
-export const projectCategories: ProjectCategory[] = Array.from(
-  new Set(projects.map((p) => p.category)),
-);

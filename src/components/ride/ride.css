@@ -1,11 +1,8 @@
 /* ══════════════════════════════════════════════════
    The ride. Enamel paint on sheet metal: flat saturated colour, thick ink
    outlines, lettering from Bungee (signs) and Barlow (road signs).
-   Scoped to .ride; AMA-OS keeps its own palette in globals.css.
    ══════════════════════════════════════════════════ */
-html:has(.ride) { background: #14213d; }
-body:has(.ride) { overflow: visible; background: none; }
-body:has(.ride)::before { display: none; }
+html { background: #14213d; scroll-behavior: smooth; overflow-x: clip; }
 
 .ride {
   --ink: #14213d; --paper: #fff; --sun: #ffc914; --red: #cf2a20; --blue: #1450d2;
@@ -24,6 +21,9 @@ body:has(.ride)::before { display: none; }
 .ride .stop:focus { outline: none; box-shadow: none; }
 .ride ::selection { background: var(--sun); color: var(--ink); }
 .jeep-sign { font-family: var(--ff-sign), "Arial Black", sans-serif; }
+
+.skip { position: fixed; top: 8px; left: 8px; z-index: 50; padding: 10px 16px; background: var(--sun); font-weight: 700; transform: translateY(-200%); }
+.skip:focus { transform: none; }
 
 /* ─── world ─── */
 .world { position: fixed; inset: 0; overflow: hidden; }
@@ -117,7 +117,6 @@ body:has(.ride)::before { display: none; }
 .skin-komyut { --b-bg: #1450d2; --b-ink: #fff; }
 .skin-irreg { --b-bg: #0c5a3c; --b-ink: #fff; --b-pop: #7be0a8; }
 .skin-bidet { --b-bg: #d9f3f7; --b-ink: #0b4a5b; --b-pop: #18a6b8; }
-.skin-dugos { --b-bg: #101014; --b-ink: #e4e4e4; --b-pop: #2b2bd8; }
 .skin-side { --b-bg: #ffc914; --b-ink: #14213d; --b-pop: #cf2a20; }
 .skin-log { --b-bg: #ffffff; --b-ink: #14213d; --b-pop: #1450d2; }
 .skin-papers { --b-bg: #ff8a3c; --b-ink: #2a1205; --b-pop: #fff; }
@@ -126,7 +125,7 @@ body:has(.ride)::before { display: none; }
 .pb { display: grid; gap: 22px; }
 .pb-copy { display: flex; flex-direction: column; min-width: 0; }
 .pb-name { font-size: clamp(34px, 10vw, 46px); color: var(--b-pop); }
-.skin-frag .pb-name { color: #b01a55; } .skin-bidet .pb-name { color: #0b6f80; } .skin-dugos .pb-name { color: #fff; }
+.skin-frag .pb-name { color: #b01a55; } .skin-bidet .pb-name { color: #0b6f80; }
 .pb-tag { font-weight: 600; font-size: 19px; line-height: 1.28; margin: 8px 0 14px; text-wrap: balance; }
 .pb-panel { position: relative; overflow: hidden; }
 .pb-metrics li { padding: 7px 0; border-top: 2px solid color-mix(in srgb, currentColor 28%, transparent); font-weight: 600; }
@@ -210,17 +209,6 @@ body:has(.ride)::before { display: none; }
 .bidet-bar { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 .meter { flex: 1; height: 16px; border: 2.5px solid; border-radius: 9px; overflow: hidden; background: #fff; }
 .meter i { display: block; height: 100%; background: #18a6b8; transform-origin: 0 50%; }
-
-/* dugos */
-.d-dugos .btn { margin-top: 12px; }
-.vga { background: #000; border: 3px solid #55555f; border-radius: 4px; padding: 14px; min-height: 262px; font: 400 14.5px/1.5 var(--ff-mono), monospace; color: #c4c4c4; cursor: text; overflow-wrap: anywhere; }
-.vga p { white-space: pre-wrap; }
-.vga-line { display: flex; gap: 9px; color: #fff; }
-.vga input { flex: 1; min-width: 0; background: none; border: 0; outline: 0 !important; box-shadow: none !important; color: #fff; font: inherit; caret-shape: block; caret-color: #fff; }
-.vga:focus-within { border-color: #7a7aff; }
-.ring { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; margin-top: 12px; }
-.ring span { height: 28px; display: grid; place-items: center; font: 400 12px var(--ff-mono), monospace; color: #fff; border: 1.5px solid #44444f; }
-.ring .is-head { border-color: var(--sun); }
 
 /* information boards */
 .ib-title { font-size: clamp(26px, 7vw, 38px); margin-bottom: 16px !important; text-wrap: balance; }
@@ -339,7 +327,6 @@ body:has(.ride)::before { display: none; }
 .ride-h .graph { zoom: .9; }
 .ride-h .next-up ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; }
 .ride-h .wall { max-height: 40vh; margin: 0 auto; max-width: 100%; }
-.ride-h .vga { min-height: 0; height: min(35vh, 300px); overflow: hidden; }
 
 .ride-h .ib-title { font-size: clamp(26px, 5vh, 42px); margin-bottom: 2vh !important; }
 .ride-h .side { grid-template-columns: 6fr 5fr; gap: 40px; flex: 1; min-height: 0; overflow-y: auto; }

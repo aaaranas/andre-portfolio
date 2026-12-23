@@ -1,6 +1,6 @@
 /**
  * The site's data, shaped for the ride's information boards. Nothing is
- * restated here: edit src/lib/data/* and both the ride and AMA-OS follow.
+ * restated here: edit src/lib/data/* and the boards follow.
  */
 import { dataAnalystProjects } from "./data/analytics";
 import { automationProjects } from "./data/automation";
