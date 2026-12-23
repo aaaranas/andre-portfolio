@@ -12,14 +12,43 @@ engineer from Cebu City, Philippines. Live at
 | Language | TypeScript 5 |
 | UI | React 19 |
 | Styling | Tailwind CSS v4 + CSS custom properties |
-| Animation | Framer Motion · CSS keyframes · IntersectionObserver |
+| Animation | Motion (formerly Framer Motion) · hand-drawn SVG · Canvas |
 | Email | Resend (`/api/contact`) |
 | Analytics | Vercel Analytics |
 | Hosting | Vercel |
 
-## The shell
+## The ride (`/`)
 
-The header is a live prompt. Click it — or press `/` anywhere on the page, or `⌘K` / `Ctrl-K` — to open
+The homepage is a jeepney trip across Cebu. Scrolling drives; the route runs from dawn at the first stop to
+night at the last, and every project is a roadside billboard with a playable miniature of what it does:
+
+| Stop | What you can do there |
+|---|---|
+| Pitik | Photograph a live scene through per-pixel lookup-table looks |
+| Frag Avenue | Re-weight five scores and watch the ranking explain itself |
+| Komyut ta Bai | Plan a trip with Dijkstra on a map of the province |
+| IrregSkolar | Pass subjects and see what each one unlocks |
+| San Bidet Cebu | Hose down a wall |
+| DugOS | Type, and see your scan codes land in the ring buffer |
+
+Playing a demo boards its passenger. The demos use sample data and say so on the board.
+
+`←` / `→` drive one stop at a time, every stop is a link (`/#komyut-ta-bai`), and clicking the jeepney honks.
+Small windows, phones and `prefers-reduced-motion` get the same stops as an ordinary vertical page; the
+threshold lives in [`src/lib/ride.ts`](src/lib/ride.ts), along with the route itself.
+
+Everything in [`src/components/ride`](src/components/ride) is driven by one sprung scroll value in `Ride.tsx`.
+Copy comes from `src/lib/data/*`, the same files AMA-OS reads. A new project appears in AMA-OS straight away;
+to give it a billboard, add its id to `STOPS` and `PLAYABLE`, and a demo to `DEMOS`.
+
+## AMA-OS (`/os`)
+
+The previous homepage, kept whole: a desktop with every build, notebook, workflow and role. Old links such as
+`/#work` and `/#shell` redirect there.
+
+### The shell
+
+Press `/` anywhere in AMA-OS, or `⌘K` / `Ctrl-K`, to open
 `ama-shell`, a real terminal that queries this site's data.
 
 ```

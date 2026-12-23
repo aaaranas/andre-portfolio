@@ -17,6 +17,7 @@
  *      link and back/forward move between them for free.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { personal } from "@/lib/data/personal";
 import type { Summary } from "@/lib/summary";
 import { APPS, type AppId, isAppId, prefetch } from "./apps";
@@ -183,6 +184,8 @@ export default function Desktop({ summary }: { summary: Summary }) {
         <span className="desk-sep desk-hide-sm">·</span>
         <span className="desk-quiet desk-hide-sm">{personal.availability.label}</span>
         <span className="desk-sep desk-hide-sm">·</span>
+        <Link className="desk-quiet desk-ride" href="/">ride the jeepney</Link>
+        <span className="desk-sep">·</span>
         <time className="desk-quiet">{clock || "--:--"}</time>
         <button
           className="desk-theme"

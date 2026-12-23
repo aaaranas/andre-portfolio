@@ -307,6 +307,8 @@ html[data-boot] .boot { display: flex; animation: boot-out 0.22s ease 1.2s forwa
 }
 .desk-brand { color: var(--accent); font-weight: 700; letter-spacing: 0.16em; }
 .desk-sep, .desk-quiet { color: var(--dim); }
+.desk-ride { white-space: nowrap; }
+.desk-ride:hover { color: var(--accent); }
 .desk-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .desk-spacer { flex: 1; }
 
