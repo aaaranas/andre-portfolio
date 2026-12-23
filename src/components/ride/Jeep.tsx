@@ -14,6 +14,7 @@
  */
 import { AnimatePresence, motion, useTransform, type MotionValue } from "motion/react";
 import { PLAYABLE, type PlayableId } from "@/lib/ride";
+import { Driver, Rider, RiderDefs } from "./Riders";
 import { SKY_LOW, SKY_TOP, T } from "./sky";
 
 const INK = "#14213d";
@@ -34,20 +35,6 @@ const HORSE = "M404 107c1-7 6-10 12-11l5-9 2-7 5 4 7 6-2 4-6-1c1 6-1 9-2 15l-3 1
 /** One period of the reflected street, in the drawing's own units. */
 const STREET = 420;
 const SKYLINE = "M0 139V126h22v-7h16v10h20v-14h24v9h18v15h30v-10h26v-12h15v15h28v-6h20v13h34v-17h22v8h19v-13h17v18h32v-8h25v11h28v-14h24v12Z";
-
-/** One rider per project, recognisable by what they brought along. */
-const RIDERS: Record<PlayableId, { skin: string; shirt: string; prop: React.ReactNode }> = {
-  pitik: { skin: "#c98a5b", shirt: "#e23b2e",
-    prop: <g><rect x="6" y="17" width="19" height="12" rx="2" fill={INK} /><circle cx="15.5" cy="23" r="4" fill="#8fe0ee" /></g> },
-  "frag-avenue": { skin: "#e0a878", shirt: "#7c2454",
-    prop: <g><rect x="21" y="18" width="10" height="12" rx="2" fill="#ffb3c9" /><rect x="24" y="13" width="4" height="5" fill="#ffc914" /></g> },
-  "komyut-ta-bai": { skin: "#a9693f", shirt: "#1450d2",
-    prop: <path d="M27 31c-6-8-7-10-7-13a7 7 0 0 1 14 0c0 3-1 5-7 13Z" fill="#e23b2e" stroke="#fff" /> },
-  irregskolar: { skin: "#c98a5b", shirt: "#0f6b45",
-    prop: <g><path d="M2 5 16-1l14 6-14 6Z" fill={INK} /><path d="M28 5v9" stroke="#ffc914" strokeWidth="2" /></g> },
-  "san-bidet-cebu": { skin: "#e0a878", shirt: "#18a6b8",
-    prop: <g stroke="#dff6fa" strokeWidth="3" fill="none"><path d="M24 32V20l7-4" /><path d="M33 13l4-3M34 17h5" strokeWidth="1.6" /></g> },
-};
 
 function Wheel({ cx, spin, night }: { cx: number; spin: MotionValue<number>; night: MotionValue<number> }) {
   return (
@@ -145,6 +132,7 @@ export default function Jeep({
   return (
     <motion.svg viewBox="0 0 520 216" className="jeep-svg" aria-hidden="true" style={vars}>
       <defs>
+        <RiderDefs />
         {/* chrome: sky, blown-out horizon, black tree line, road */}
         <linearGradient id="j-chrome" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f4f8fb" />
@@ -228,7 +216,7 @@ export default function Jeep({
           {PILLARS.map((x) => <rect key={x} x={x} y="48" width="5" height="54" />)}
         </clipPath>
         {WINDOWS.map((x, i) => (
-          <clipPath id={`j-win-${i}`} key={x}><rect x={x} y="52" width="38" height="46" /></clipPath>
+          <clipPath id={`j-win-${i}`} key={x}><rect x={x} y="52" width="38" height="52" /></clipPath>
         ))}
       </defs>
 
@@ -246,7 +234,6 @@ export default function Jeep({
         <path d="M36 87.500H300" stroke="#ff9a88" strokeWidth="1" opacity=".5" />
         {PLAYABLE.map((id, i) => {
           const x = WINDOWS[i];
-          const r = RIDERS[id];
           return (
             <g key={id} clipPath={`url(#j-win-${i})`}>
               <AnimatePresence>
@@ -256,14 +243,7 @@ export default function Jeep({
                     animate={{ y: 0 }}
                     transition={{ type: "spring", stiffness: 260, damping: 13 }}
                   >
-                    <g transform={`translate(${x + 1} 58)`}>
-                      <rect x="3" y="26" width="28" height="26" rx="9" fill={r.shirt} />
-                      <circle cx="16" cy="15" r="10.5" fill={r.skin} />
-                      <path d="M5.500 14a10.500 10.500 0 0 1 21 0c-6-1-9-4-10-6-3 4-7 6-11 6Z" fill="#1d1512" />
-                      <circle cx="19" cy="16" r="1.300" fill="#1d1512" />
-                      <path d="M17 20.500q3 2 5-.5" stroke="#1d1512" strokeWidth="1.300" fill="none" strokeLinecap="round" />
-                      {r.prop}
-                    </g>
+                    <g transform={`translate(${x + 1} 58)`}><Rider id={id} /></g>
                   </motion.g>
                 )}
               </AnimatePresence>
@@ -271,14 +251,9 @@ export default function Jeep({
           );
         })}
         {/* the driver */}
-        <g transform="translate(308 58)">
-          <rect x="0" y="26" width="28" height="26" rx="9" fill="#ffc914" />
-          <circle cx="15" cy="15" r="10.500" fill="#b87848" />
-          <path d="M3 13q11-15 23 0l9 1-1 3H4Z" fill="#e23b2e" />
-          <circle cx="20" cy="17.500" r="1.300" fill="#1d1512" />
-          <path d="M22 36 40 32" stroke="#b87848" strokeWidth="6" strokeLinecap="round" />
-        </g>
         <path d="M344 78 352 104" stroke="#0b0e16" strokeWidth="4" strokeLinecap="round" />
+        <path d="M343.200 79 351 103" stroke="#69727f" strokeWidth="1" strokeLinecap="round" />
+        <g transform="translate(307 58)"><Driver /></g>
 
         <path d="M30 48H346l4 9H30Z" fill="#05081a" opacity=".45" />
         <motion.path d="M30 48H346l24 58H30Z" fill="#140a2c" style={{ opacity: dark }} />
