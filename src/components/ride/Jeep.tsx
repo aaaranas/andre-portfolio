@@ -130,7 +130,7 @@ export default function Jeep({
         <path d="M22 43H346" stroke="#ffc914" strokeWidth="4" />
         <g stroke="url(#j-chrome)" strokeWidth="3" fill="none"><path d="M36 35V22H70M36 28H70" /></g>
         <rect x="70" y="9" width="244" height="26" rx="3" fill="#ffc914" stroke={INK} strokeWidth="2.500" />
-        <text x="80" y="28.500" className="jeep-sign" fontSize="17" fill="#c4231b">32A</text>
+        <text x="80" y="28.500" className="jeep-sign" fontSize="17" fill="#c4231b">12K</text>
         <text x="121" y="28" className="jeep-sign" fontSize="13.500" fill={INK}>LAHUG–PRODUCTION</text>
 
         {/* body */}

@@ -248,7 +248,7 @@ export default function Ride() {
         <div className="road" aria-hidden="true"><motion.i style={{ x: dashes }} /></div>
 
         <header className="map">
-          <a className="map-badge" href="#sakay" onClick={(e) => visit(e, "sakay")} aria-label="Back to the first stop">32A</a>
+          <a className="map-badge" href="#sakay" onClick={(e) => visit(e, "sakay")} aria-label="Back to the first stop">12K</a>
           <button className="map-toggle" aria-expanded={menu} aria-controls="route" onClick={() => setMenu(!menu)}>
             {STOPS[active].name} <span>{menu ? "Close" : "Stops"}</span>
           </button>

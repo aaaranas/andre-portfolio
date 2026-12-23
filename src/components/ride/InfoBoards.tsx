@@ -151,7 +151,7 @@ export function Terminus() {
           )}
         </div>
         <aside className="ticket-stub">
-          <p className="stub-route">32A</p>
+          <p className="stub-route">12K</p>
           <p className="stub-count">{left === 0 ? "Full jeep. Everyone got on!" : `${aboard.length} of ${PLAYABLE.length} passengers aboard`}</p>
           <p>{personal.availability.note}</p>
           <ul>
