@@ -8,7 +8,8 @@
  * viewer passes faster. Ride.tsx turns the wheels by the same scale.
  *
  * Nothing is drawn unless something moved. Without WebGL the canvas never
- * shows and the flat CSS road underneath stays; software rendering counts as without.
+ * shows and the flat CSS road underneath stays. The
+ * same goes for machines too slow to draw it in time (see `cost`).
  */
 import { useEffect, useRef } from "react";
 import { cancelFrame, frame, transform, type MotionValue } from "motion/react";
@@ -18,6 +19,9 @@ import { SKY_LOW, SKY_TOP, T } from "./sky";
 const DEPTH = 0.6;
 /** How much faster the road passes at height `v` (0 top, 1 bottom) than at the kerb. */
 export const groundScale = (v: number) => 1 + DEPTH * v;
+
+/** Half a 60fps frame. Any graphics chip is far under this; software rendering is not. */
+const BUDGET = 8;
 
 const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 const FRAG = `
@@ -234,7 +238,7 @@ function noise() {
 }
 
 function setup(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return null;
   const program = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
@@ -281,6 +285,22 @@ function setup(canvas: HTMLCanvasElement) {
       else gl.uniform3f(u(name), v[0], v[1], v[2]);
     },
     draw: () => gl.drawArrays(gl.TRIANGLES, 0, 3),
+    /** Milliseconds for one frame at full motion blur, best of three. Reading a pixel back waits for the GPU. */
+    cost() {
+      const pixel = new Uint8Array(4);
+      let best = Infinity;
+      gl.uniform1f(u("blur"), 40);
+      gl.viewport(0, 0, 1, 1); // compile on a single pixel, untimed
+      for (let i = 0; i < 4; i++) {
+        const t = performance.now();
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        if (i) best = Math.min(best, performance.now() - t);
+        if (i && best > BUDGET * 4) break; // hopeless: don't hold the page up
+      }
+      return best;
+    },
     free() { gl.deleteTexture(texture); gl.deleteBuffer(quad); gl.deleteProgram(program); },
   };
 }
@@ -348,8 +368,9 @@ export default function Road({ progress, distance, speed, jeepX, jeepScale }: {
       queue();
     };
     const ro = new ResizeObserver(measure);
-    ro.observe(strip);
     measure();
+    if (gl.cost() > BUDGET) { cancelFrame(draw); gl.free(); return; }
+    ro.observe(strip);
     strip.classList.add("is-real");
     const lost = () => strip.classList.remove("is-real");
     canvas.addEventListener("webglcontextlost", lost);
