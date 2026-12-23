@@ -305,7 +305,7 @@ export default function Ride() {
         </main>
 
         <div className="lane"><motion.div className="jeep" style={{ x: jeepX, scale: jeepScale }}>
-          <Jeep spin={spin} pitch={pitch} bounce={bounce} lights={lights} aboard={aboard} />
+          <Jeep spin={spin} pitch={pitch} bounce={bounce} lights={lights} progress={progress} ground={ground} aboard={aboard} />
           <button className="jeep-horn" onClick={() => { honk(); if (!calm) bounce.jump(-9); }} aria-label="Honk the horn" title="Beep beep" />
         </motion.div></div>
         <AnimatePresence>{full && !calm && <Fiesta />}</AnimatePresence>
