@@ -24,6 +24,7 @@ import { PLAYABLE, RIDE_QUERY, STOPS, type PlayableId } from "@/lib/ride";
 import { RideContext } from "./context";
 import { honk } from "./honk";
 import Jeep from "./Jeep";
+import Road, { groundScale } from "./Road";
 import World from "./World";
 import { ProjectBoard } from "./Board";
 import { Papers, SideStreets, Terminus, TripLog } from "./InfoBoards";
@@ -46,6 +47,8 @@ function subscribeMode(cb: () => void) {
   mq.addEventListener("change", cb);
   return () => mq.removeEventListener("change", cb);
 }
+/** The tyres touch about four fifths of the way down the road. */
+const WHEEL_GROUND = groundScale(0.81);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
@@ -145,7 +148,16 @@ export default function Ride() {
   const speed = useVelocity(distance);
   const pitch = useSpring(useTransform(speed, [-3500, 0, 3500], [3.2, 0, -3.2]), { stiffness: 190, damping: 9 });
   const bounce = useSpring(useTransform(() => Math.sin(distance.get() / 55) * Math.min(2.2, Math.abs(speed.get()) / 500)), { stiffness: 500, damping: 14 });
-  const spin = useTransform(() => distance.get() * 1.4 + arrive.get() * 14);
+  // Wheels roll without slipping: ground covered under the tyres, over their radius.
+  // Summed step by step because the jeepney shrinks as it pulls away.
+  const spin = useMotionValue(0);
+  const ground = useTransform(() => distance.get() * WHEEL_GROUND + (parseFloat(jeepX.get()) / 100) * (typeof window === "undefined" ? 0 : innerWidth));
+  useMotionValueEvent(ground, "change", (g) => {
+    const step = g - (ground.getPrevious() ?? g);
+    const width = document.querySelector<HTMLElement>(".jeep")?.offsetWidth ?? 0;
+    const radius = (width * jeepScale.get() * 29) / 520;
+    if (radius) spin.set(spin.get() + (step / radius) * (180 / Math.PI));
+  });
   const lights = useTransform(progress, [0.68, 0.8], [0, 1]);
   const dashes = useTransform(distance, (d) => -(d % 160));
 
@@ -245,7 +257,7 @@ export default function Ride() {
       <div className="ride">
         <a className="skip" href="#pitik" onClick={(e) => visit(e, "pitik")}>Skip to the projects</a>
         <World progress={progress} distance={distance} />
-        <div className="road" aria-hidden="true"><motion.i style={{ x: dashes }} /></div>
+        <div className="road" aria-hidden="true"><motion.i style={{ x: dashes }} /><Road progress={progress} distance={distance} speed={speed} jeepX={jeepX} jeepScale={jeepScale} /></div>
 
         <header className="map">
           <a className="map-badge" href="#sakay" onClick={(e) => visit(e, "sakay")} aria-label="Back to the first stop">12K</a>

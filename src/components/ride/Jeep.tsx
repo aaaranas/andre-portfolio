@@ -67,7 +67,8 @@ export default function Jeep({
           <stop offset="1" stopColor="#eef4f8" />
         </linearGradient>
         <linearGradient id="j-beam" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#fff2b0" stopOpacity=".85" />
+          <stop offset="0" stopColor="#fff2b0" stopOpacity=".6" />
+          <stop offset=".35" stopColor="#fff2b0" stopOpacity=".16" />
           <stop offset="1" stopColor="#fff2b0" stopOpacity="0" />
         </linearGradient>
         {WINDOWS.map((x, i) => (
@@ -75,10 +76,10 @@ export default function Jeep({
         ))}
       </defs>
 
-      <ellipse cx="238" cy="212" rx="232" ry="4" fill={INK} opacity=".35" />
+      <ellipse className="jeep-shadow" cx="238" cy="212" rx="232" ry="4" fill={INK} opacity=".35" />
 
       <motion.g style={{ rotate: pitch, y: bounce, transformOrigin: "45% 85%", transformBox: "view-box" }}>
-        <motion.path d="M466 138 760 92v124H466Z" fill="url(#j-beam)" style={{ opacity: lights }} />
+        <motion.path d="M464 131 760 96V206L464 142Z" fill="url(#j-beam)" style={{ opacity: lights }} />
 
         {/* cabin, seen through the windows */}
         <path d="M30 48H346l24 58H30Z" fill="#33405f" />

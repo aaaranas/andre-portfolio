@@ -9,6 +9,7 @@
  */
 import { memo } from "react";
 import { motion, useTransform, type MotionValue } from "motion/react";
+import { SHEET, SKY_LOW, SKY_TOP, T } from "./sky";
 
 function rng(seed: number) {
   return () => {
@@ -224,6 +225,26 @@ const Lamps = memo(function Lamps() {
   );
 });
 
+/** Street lamps on the poles; the road shader puts the light on the ground. */
+const StreetLamps = memo(function StreetLamps() {
+  return (
+    <svg viewBox={`0 0 ${TILE} 420`} width={TILE} height="420" className="w-tile">
+      <defs>
+        <radialGradient id="w-glow"><stop offset="0" stopColor="#ffdc9a" stopOpacity=".9" /><stop offset=".25" stopColor="#ffb14d" stopOpacity=".35" /><stop offset="1" stopColor="#ffb14d" stopOpacity="0" /></radialGradient>
+        <linearGradient id="w-fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffb14d" stopOpacity=".3" /><stop offset="1" stopColor="#ffb14d" stopOpacity=".04" /></linearGradient>
+      </defs>
+      {[150, 750, 1350].map((x) => (
+        <g key={x} transform={`translate(${x} 0)`}>
+          <path d="M-46 150-150 420H120L-24 150Z" fill="url(#w-fall)" />
+          <circle cx="-35" cy="146" r="78" fill="url(#w-glow)" />
+          <path d="M-4 132Q-20 128-32 138" stroke="#8a8794" strokeWidth="4" fill="none" />
+          <path d="M-48 146q13-14 26 0Z" fill="#fff0c4" />
+        </g>
+      ))}
+    </svg>
+  );
+});
+
 const Stars = memo(function Stars() {
   const rand = rng(42);
   return (
@@ -240,12 +261,6 @@ const Cloud = ({ className }: { className: string }) => (
     <path d="M20 78a24 24 0 0 1 4-47 40 40 0 0 1 74-12 32 32 0 0 1 52 12 26 26 0 0 1 40 14 18 18 0 0 1 26 33Z" fill="#fff" />
   </svg>
 );
-
-/* A day on the route: 5:30am at the first stop, well after dark at the last. */
-const T = [0, 0.045, 0.08, 0.16, 0.42, 0.6, 0.72, 0.84, 1];
-const SKY_TOP = ["#f58f7c", "#f7b8ac", "#8ecfe6", "#38b6d8", "#1a9fd6", "#2f8fcf", "#7a3f98", "#20205c", "#0c1238"];
-const SKY_LOW = ["#ffe3a3", "#ffeccb", "#f3f3dc", "#d4f3ee", "#bdebf5", "#ffd98a", "#ff7a4f", "#5b3a86", "#2a2f6e"];
-const SHEET = ["#ffd9c2", "#ffeee2", "#ffffff", "#ffffff", "#ffffff", "#ffe3b0", "#d58a93", "#5a5596", "#3d4283"];
 
 export default function World({
   progress,
@@ -283,6 +298,7 @@ export default function World({
       <motion.div className="w-layer w-roadside" style={{ x: roadside }}><RoadsideTile /><RoadsideTile /><RoadsideTile /></motion.div>
       <motion.div className="w-sheet" style={{ backgroundColor: sheet }} />
       <motion.div className="w-layer" style={{ x: city, opacity: night }}><Lamps /></motion.div>
+      <motion.div className="w-layer w-roadside" style={{ x: roadside, opacity: night }}><StreetLamps /><StreetLamps /><StreetLamps /></motion.div>
     </motion.div>
   );
 }

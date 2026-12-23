@@ -36,6 +36,9 @@ Playing a demo boards its passenger. The demos use sample data and say so on the
 Small windows, phones and `prefers-reduced-motion` get the same stops as an ordinary vertical page; the
 threshold lives in [`src/lib/ride.ts`](src/lib/ride.ts), along with the route itself.
 
+The road is a WebGL shader ([`Road.tsx`](src/components/ride/Road.tsx)) lit by the time of day, with a flat CSS road where
+there is no graphics hardware.
+
 Everything in [`src/components/ride`](src/components/ride) is driven by one sprung scroll value in `Ride.tsx`.
 To add a project, put it in `src/lib/data/projects.ts`, add its id to `STOPS` and `PLAYABLE`, and a demo to `DEMOS`.
 

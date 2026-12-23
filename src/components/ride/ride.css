@@ -49,6 +49,10 @@ html { background: #14213d; scroll-behavior: smooth; overflow-x: clip; }
   background: repeating-linear-gradient(90deg, var(--sun) 0 80px, transparent 80px 160px);
 }
 
+.road canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.road.is-real canvas { opacity: 1; }
+.road.is-real ~ .lane .jeep-shadow { display: none; }
+
 /* ─── jeepney ─── */
 /* The lane clips the headlights; without it they widen the page on phones. */
 .lane { position: fixed; inset: 0; overflow: hidden; z-index: 20; pointer-events: none; }
