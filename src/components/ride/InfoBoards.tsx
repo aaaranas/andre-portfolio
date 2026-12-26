@@ -6,6 +6,8 @@ import { skills } from "@/lib/data/skills";
 import { personal } from "@/lib/data/personal";
 import { PLAYABLE } from "@/lib/ride";
 import { Board } from "./Board";
+import { IN_FILE } from "@/lib/in-file";
+import { Faces } from "./Faces";
 import { useRide } from "./context";
 
 export function SideStreets() {
@@ -113,6 +115,11 @@ export function Terminus() {
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (IN_FILE) {
+      const body = `${form.message}\n\n${form.name}\n${form.email}`;
+      location.href = `mailto:${personal.email}?subject=${encodeURIComponent(`Hello from ${form.name}`)}&body=${encodeURIComponent(body)}`;
+      return;
+    }
     setStatus("sending");
     setError("");
     try {
@@ -146,9 +153,10 @@ export function Terminus() {
               <label>Your email<input required type="email" autoComplete="email" value={form.email} onChange={set("email")} /></label>
               <label className="is-wide">Message<textarea required rows={4} value={form.message} onChange={set("message")} /></label>
               {error && <p className="ticket-err" role="alert">{error}</p>}
-              <button className="btn is-solid" disabled={status === "sending"}>{status === "sending" ? "Sending" : "Send message"}</button>
+              <button className="btn is-solid" disabled={status === "sending"}>{IN_FILE ? "Write it in my email app" : status === "sending" ? "Sending" : "Send message"}</button>
             </form>
           )}
+          {IN_FILE && <Faces />}
         </div>
         <aside className="ticket-stub">
           <p className="stub-route">12K</p>
@@ -157,7 +165,7 @@ export function Terminus() {
           <ul>
             <li><a href={`mailto:${personal.email}`}>{personal.email}</a></li>
             <li><a href={personal.githubUrl} target="_blank" rel="noopener noreferrer">{personal.github}</a></li>
-            <li><a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé (PDF)</a></li>
+            {!IN_FILE && <li><a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé (PDF)</a></li>}
           </ul>
         </aside>
       </div>

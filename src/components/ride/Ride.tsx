@@ -20,6 +20,7 @@ import {
 } from "motion/react";
 import { personal } from "@/lib/data/personal";
 import { projects } from "@/lib/data/projects";
+import { IN_FILE } from "@/lib/in-file";
 import { PLAYABLE, RIDE_QUERY, STOPS, type PlayableId } from "@/lib/ride";
 import { RideContext } from "./context";
 import { honk } from "./honk";
@@ -191,7 +192,7 @@ export default function Ride() {
   const visit = (e: React.MouseEvent, id: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    history.pushState(null, "", id === "sakay" ? "/" : `#${id}`);
+    history.pushState(null, "", id === "sakay" ? location.pathname : `#${id}`);
     setMenu(false);
     goTo(id);
     document.getElementById(id)?.focus({ preventScroll: true });
@@ -277,7 +278,9 @@ export default function Ride() {
             </ol>
           </nav>
           <span className="map-count" role="status">{aboard.length}/{PLAYABLE.length} aboard</span>
-          <a className="map-link" href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a>
+          {IN_FILE
+            ? <a className="map-link" href="#contact" onClick={(e) => visit(e, "contact")}>Résumé</a>
+            : <a className="map-link" href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a>}
         </header>
 
         <main className="stage">

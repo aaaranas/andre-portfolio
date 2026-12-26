@@ -49,6 +49,27 @@ The other boards cover data and automation work, experience, education and certi
 All copy lives in [`src/lib/data`](src/lib/data), one file per subject. [`src/lib/boards.ts`](src/lib/boards.ts)
 shapes it for the information boards. A project with an empty `live` shows only its source link.
 
+## The one-file version
+
+[`one-file/andre.jpg`](one-file/andre.jpg) is this whole portfolio in a single 1.2 MB file. The extension decides what it is:
+
+| Rename it to | What opens |
+|---|---|
+| `andre.jpg` | A photo of the jeepney, everyone aboard |
+| `andre.html` | The full ride, offline |
+| `andre.pdf`, `andre.docx` | The résumé, written from `src/lib/data` |
+| `andre.zip` | The packed sources |
+
+`python3 andre.jpg` prints the résumé, and `python3 andre.jpg rebuild` rebuilds the file from itself.
+
+```bash
+npm run one-file     # needs Python 3; run it after changing the site or its data
+```
+
+Swap `one-file/photo.jpg` for any JPEG to change the picture. The packing is done by
+[`build.py`](one-file/build.py) from [bryllim/one-file](https://github.com/bryllim/one-file) (MIT), unmodified. LibreOffice
+opens the `.docx` as a picture because it looks at the first bytes; unzip and re-zip it to get a plain one.
+
 ## Setup
 
 ```bash
