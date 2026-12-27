@@ -87,6 +87,7 @@ export const writeups: Record<string, Writeup> = {
       ] },
       { heading: "How it is built", body: [
         "A React app with no backend. Marks, grades and imported study plans are kept in the browser's local storage, and nothing you enter is sent to a server. Devices don't sync, so you move your data with a backup file. The prerequisite map is drawn with React Flow.",
+        "It installs like an app and works offline, including the map and the PDF import. When there is a new version it asks before updating, so the page never reloads while you are in the middle of something.",
         "It is a personal planning tool, not an official UP system. Check your subjects with your adviser before you enrol.",
       ] },
     ],
