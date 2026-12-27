@@ -25,7 +25,7 @@ night at the last, and every project is a roadside billboard with a playable min
 | Stop | What you can do there |
 |---|---|
 | Pitik | Photograph a live scene through per-pixel lookup-table looks |
-| Frag Avenue | Re-weight five scores and watch the ranking explain itself |
+| Frag Avenue | Re-weight five scores and watch the ranking explain itself (from an earlier version of the app) |
 | Komyut ta Bai | Plan a trip with Dijkstra on a map of the province |
 | IrregSkolar | Pass subjects and see what each one unlocks |
 | IskoArena | Call intramurals matches and watch the season re-rank |
@@ -41,7 +41,8 @@ The road is a WebGL shader ([`Road.tsx`](src/components/ride/Road.tsx)) lit by t
 there is no graphics hardware.
 
 Everything in [`src/components/ride`](src/components/ride) is driven by one sprung scroll value in `Ride.tsx`.
-To add a project, put it in `src/lib/data/projects.ts`, add its id to `STOPS` and `PLAYABLE`, and a demo to `DEMOS`.
+To add a project, put it in `src/lib/data/projects.ts`, add its id to `STOPS` and `PLAYABLE`, a demo to
+`DEMOS`, and its page to `src/lib/data/writeups.ts`.
 
 The other boards cover data and automation work, experience, education and certifications, and contact.
 
@@ -49,6 +50,12 @@ The other boards cover data and automation work, experience, education and certi
 
 All copy lives in [`src/lib/data`](src/lib/data), one file per subject. [`src/lib/boards.ts`](src/lib/boards.ts)
 shapes it for the information boards. A project with an empty `live` shows only its source link.
+
+## Search
+
+Each project has its own page at `/projects/<id>`, written in [`writeups.ts`](src/lib/data/writeups.ts), with a 1200x630 screenshot in
+`public/projects/<id>.jpg` that doubles as its link preview. `sitemap.xml`, `robots.txt` and the structured data follow from the
+same data. `src/app/opengraph-image.jpg` is the homepage's link preview.
 
 ## The one-file version
 
@@ -64,7 +71,7 @@ shapes it for the information boards. A project with an empty `live` shows only 
 `python3 andre.jpg` prints the résumé, and `python3 andre.jpg rebuild` rebuilds the file from itself.
 
 ```bash
-npm run one-file     # needs Python 3; run it after changing the site or its data
+npm run one-file     # needs Python 3; run it after changing the site or its data. Also rewrites public/resume.pdf
 ```
 
 Swap `one-file/photo.jpg` for any JPEG to change the picture. The packing is done by
@@ -83,6 +90,7 @@ Optional environment variables — see [`.env.example`](.env.example):
 | Variable | Needed for |
 |---|---|
 | `RESEND_API_KEY` | Delivering contact-form messages |
+| `GOOGLE_SITE_VERIFICATION` | Proving ownership to Google Search Console |
 
 ## Checks
 

@@ -1,0 +1,15 @@
+/* A project's own page: its billboard, taken down off the posts and read up close. */
+.pp { min-height: 100dvh; background: #ffb36b; padding: calc(var(--bar) + 22px) 12px 40px; }
+.pp-home { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 10px 0; }
+.pp-main { max-width: 940px; margin: 0 auto; background: var(--b-bg); color: var(--b-ink); --b-pop: var(--sun); border: 4px solid var(--ink); border-radius: 12px; padding: clamp(20px, 4.4vw, 40px); }
+.pp-main.skin-frag { --b-pop: #d23a72; } .pp-main.skin-irreg { --b-pop: #7be0a8; } .pp-main.skin-isko { --b-pop: #ff7a33; } .pp-main.skin-bidet { --b-pop: #18a6b8; }
+.pp h1 { font: 400 clamp(36px, 8vw, 72px)/1.02 var(--f-sign); overflow-wrap: anywhere; }
+.pp-tag { font-weight: 600; font-size: clamp(19px, 2.6vw, 25px); line-height: 1.28; margin: 10px 0 4px; max-width: 30em; text-wrap: balance; }
+.pp-shot { display: block; width: 100%; height: auto; margin: 26px 0; border: 4px solid var(--ink); border-radius: 8px; }
+.pp-lede { font-size: 19px; line-height: 1.5; max-width: 38em; }
+.pp section { margin-top: 30px; max-width: 42em; font-size: 17px; line-height: 1.55; }
+.pp section h2, .pp-next h2 { font-size: 23px; margin-bottom: 9px; text-wrap: balance; }
+.pp section p + p { margin-top: 11px; }
+.pp-next { margin-top: 40px; padding-top: 26px; border-top: 4px solid var(--b-pop); }
+.pp-next li { padding: 8px 0; } .pp-next ul { margin-bottom: 18px; }
+.pp-next li a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

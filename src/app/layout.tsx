@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
-import { personal, projects } from "@/lib/data";
 import { RIDE_QUERY } from "@/lib/ride";
+import { NAME, SITE } from "@/lib/site";
 
 /* Self-hosted, one origin, preloaded. Bungee was drawn for painted street signage, Barlow for road signs. */
 const sign = localFont({
@@ -30,50 +30,31 @@ const plate = localFont({
 
 /**
  * Runs before first paint: picks the sideways layout (html.ride-h) when the
- * window is big enough and motion is welcome. Ride.tsx keeps it current.
+ * window is big enough and motion is welcome. Ride.tsx keeps it current. Only
+ * the homepage rides; project pages scroll like any other.
  */
-const PRE_PAINT = `if(matchMedia('${RIDE_QUERY}').matches)document.documentElement.classList.add('ride-h')`;
+const PRE_PAINT = `if(location.pathname==='/'&&matchMedia('${RIDE_QUERY}').matches)document.documentElement.classList.add('ride-h')`;
 
-const SITE = "https://andre-milan-aranas.vercel.app";
+const TITLE = `${NAME}, Software Developer in Cebu`;
 const DESCRIPTION =
-  "Ride a jeepney through the work of Andre Milan Arañas, frontend-leaning full-stack developer at UP Cebu: a province-wide Cebu transit planner, a local-first camera PWA, and explainable fragrance analytics.";
+  "Full-stack developer in Cebu City and CS student at UP Cebu. I build web apps for commuters, students and small businesses, with Next.js and TypeScript.";
 
+/** Defaults for every page. The preview image is opengraph-image.jpg, next to this file. */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "Andre Milan Arañas — Software Developer",
+  title: { default: TITLE, template: `%s | ${NAME}` },
   description: DESCRIPTION,
+  authors: [{ name: NAME, url: SITE }],
   alternates: { canonical: "/" },
-  openGraph: {
-    title: "Andre Milan Arañas — Software Developer",
-    description: DESCRIPTION,
-    type: "website",
-    url: SITE,
-    siteName: "Andre Milan Arañas",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Andre Milan Arañas — Software Developer",
-    description: DESCRIPTION,
-  },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: SITE, siteName: NAME },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  // Google Search Console's "HTML tag" code, set in Vercel's environment variables.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
 };
 
 export const viewport: Viewport = {
   themeColor: "#14213d",
   colorScheme: "light",
-};
-
-/** Structured data, so a search engine reads a person and not just a shell. */
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: personal.name,
-  url: SITE,
-  email: `mailto:${personal.email}`,
-  jobTitle: "Software Developer",
-  address: { "@type": "PostalAddress", addressLocality: "Cebu City", addressCountry: "PH" },
-  alumniOf: { "@type": "CollegeOrUniversity", name: "University of the Philippines Cebu" },
-  sameAs: [personal.githubUrl],
-  knowsAbout: Array.from(new Set(projects.flatMap((p) => p.stack))).slice(0, 16),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -85,10 +66,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
       </head>
       <body>
         {children}

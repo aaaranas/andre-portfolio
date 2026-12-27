@@ -2,6 +2,8 @@
 import { useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Project } from "@/lib/data/projects";
+import { IN_FILE } from "@/lib/in-file";
+import { SITE, projectPath } from "@/lib/site";
 
 /** A roadside billboard on two posts. Every stop is one; `skin` is its paint job. */
 export function Board({
@@ -65,6 +67,7 @@ export function ProjectBoard({
                       {project.metrics.map((m) => <li key={m}>{m}</li>)}
                     </ul>
                     <p className="pb-stack">{project.stack.join(", ")}</p>
+                    <a className="pb-more" href={(IN_FILE ? SITE : "") + projectPath(project)}>How {project.name} works</a>
                   </>
                 )}
               </motion.div>

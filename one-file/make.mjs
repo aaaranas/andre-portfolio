@@ -4,6 +4,7 @@
  *
  *   npm run one-file
  *
+ * It also writes public/resume.pdf, so the site and the file share one résumé.
  * This script only makes the inputs, from the same source as the live site:
  *   site.html   the ride, bundled with its fonts into one offline page
  *   resume.txt  written from src/lib/data
@@ -44,13 +45,13 @@ const resume = [
   "", "## Summary", personal.bio,
   "", "## Experience",
   ...roles.flatMap((r) => [`${r.role} | ${/intern/i.test(r.role) ? r.company : `${r.company}, ${r.type}`} | ${span(r.period)}`, ...r.highlights.map((h) => `- ${h}`), ""]),
-  "## Projects",
-  ...projects.map((p) => `- **${p.name}**: ${p.tagline}. ${p.stack.slice(0, 4).join(", ")}. ${bare(p.live || p.github)}`),
-  "", "## Education",
+  "## Education",
   ...education.flatMap((e) => [
     `${e.degree} | ${e.school.replace(" — Central Visayas Campus", ", CVisC")} | ${span(e.period.replace(/^4th Year · |^Graduated: /, "").replace(": ", " "))}`,
     ...(e.courses.length ? [e.courses.join(", ")] : []),
   ]),
+  "", "## Projects",
+  ...projects.map((p) => `- **${p.name}**: ${p.tagline}. ${p.stack.slice(0, 4).join(", ")}. ${bare(p.live || p.github)}`),
   "", "## Certifications",
   ...papers.map((c) => `- **${c.title}**, ${c.issuer}, ${c.date}`),
   "", "## Skills",
@@ -76,7 +77,7 @@ const sheets = await Promise.all([at("src/app/globals.css"), at("src/components/
 const { css: styles } = await postcss([tailwind({ optimize: true })]).process(sheets.join("\n"), { from: at("src/app/globals.css") });
 const css = `${fonts.join("")}:root{--ff-sign:sign;--ff-road:road;--ff-plate:plate}${styles}`;
 
-const title = `${personal.name.replace(" A. ", " ")} — Software Developer`;
+const title = `${personal.name.replace(" A. ", " ")}, Software Developer in Cebu`;
 const head = `<meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>`;
 
 /*
@@ -118,5 +119,32 @@ for kind, v in b.parse_resume(open(sys.argv[1], encoding="utf-8").read()):
 `;
 const fits = spawnSync("python3", ["-B", "-c", FITS, path.join(OUT, "resume.txt")], { stdio: "inherit", cwd: HERE });
 if (fits.status) process.exit(1);
+/* The same pages as a plain PDF, with a real title, for the site's résumé link. */
+const PDF = `
+import sys, zlib, build as b
+name, out = sys.argv[2:]
+text = lambda s: b"<" + (b"\\xfe\\xff" + s.encode("utf-16-be")).hex().encode() + b">"
+pages = b.resume_pages(b.parse_resume(open(sys.argv[1], encoding="utf-8").read()))
+kids = b" ".join(b"%d 0 R" % (6 + 2 * i) for i in range(len(pages)))
+objs = [b"<</Type/Catalog/Pages 2 0 R/Lang(en)/ViewerPreferences<</DisplayDocTitle true>>>>",
+        b"<</Type/Pages/Count %d/Kids[%s]>>" % (len(pages), kids),
+        b"<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>",
+        b"<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>",
+        b"<</Title%s/Author%s>>" % (text(name + " - Resume"), text(name))]
+for i, (content, links) in enumerate(pages):
+    packed = zlib.compress(content, 9)
+    annots = b"".join(b"<</Type/Annot/Subtype/Link/Rect[%.1f %.1f %.1f %.1f]/Border[0 0 0]/A<</S/URI/URI%s>>>>" % (*r, b.pdf_string(u)) for r, u in links)
+    objs += [b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 %d %d]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Annots[%s]/Contents %d 0 R>>" % (b.PAGE_W, b.PAGE_H, annots, 7 + 2 * i),
+             b"<</Length %d/Filter/FlateDecode>>\\nstream\\n" % len(packed) + packed + b"\\nendstream"]
+data, at = b"%PDF-1.4\\n%\\xe2\\xe3\\xcf\\xd3\\n", []
+for n, o in enumerate(objs, 1):
+    at.append(len(data)); data += b"%d 0 obj\\n" % n + o + b"\\nendobj\\n"
+end = len(data)
+data += b"xref\\n0 %d\\n0000000000 65535 f \\n" % (len(at) + 1) + b"".join(b"%010d 00000 n \\n" % a for a in at)
+data += b"trailer\\n<</Size %d/Root 1 0 R/Info 5 0 R>>\\nstartxref\\n%d\\n%%%%EOF\\n" % (len(at) + 1, end)
+open(out, "wb").write(data)
+`;
+const pdf = spawnSync("python3", ["-B", "-c", PDF, path.join(OUT, "resume.txt"), personal.name, at("public/resume.pdf")], { stdio: "inherit", cwd: HERE });
+if (pdf.status) process.exit(1);
 const run = spawnSync("python3", [path.join(HERE, "build.py"), path.join(HERE, "photo.jpg"), path.join(OUT, "resume.txt"), path.join(OUT, "site.html"), "-o", path.join(HERE, "andre.jpg")], { stdio: "inherit" });
 process.exit(run.status ?? 1);

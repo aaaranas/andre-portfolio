@@ -135,6 +135,7 @@ html { background: #14213d; scroll-behavior: smooth; overflow-x: clip; }
 .pb-panel { position: relative; overflow: hidden; }
 .pb-metrics li { padding: 7px 0; border-top: 2px solid color-mix(in srgb, currentColor 28%, transparent); font-weight: 600; }
 .pb-stack { font-size: 14.5px; padding-top: 9px; border-top: 2px solid color-mix(in srgb, currentColor 28%, transparent); }
+.pb-more { display: inline-block; margin-top: 7px; padding: 3px 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .pb-story { font-size: 15px; line-height: 1.5; }
 .pb-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
 .pb-demo { min-width: 0; }

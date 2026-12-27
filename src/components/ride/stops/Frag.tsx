@@ -62,7 +62,7 @@ export default function FragDemo() {
         ))}
       </ol>
       <p className="demo-note" aria-live="polite">
-        <strong>{top.name}</strong>, by {gap.toFixed(1)}: {AXES[top.best].toLowerCase()} alone gives it {top.parts[top.best].toFixed(1)} of its {top.score.toFixed(1)} points. Sample bottles.
+        <strong>{top.name}</strong>, by {gap.toFixed(1)}: {AXES[top.best].toLowerCase()} alone gives it {top.parts[top.best].toFixed(1)} of its {top.score.toFixed(1)} points. Sample bottles, scored like the advisor in an earlier version.
       </p>
     </div>
   );

@@ -72,6 +72,8 @@ function PaintedName() {
               {ch}
             </motion.span>
           ))}
+          {/* invisible in a flex row, but it keeps the name three words for anything reading the text */}
+          {" "}
         </span>
       ))}
     </h1>
@@ -122,7 +124,11 @@ export default function Ride() {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     addEventListener("resize", measure);
-    return () => { ro.disconnect(); removeEventListener("resize", measure); };
+    return () => {
+      ro.disconnect();
+      removeEventListener("resize", measure);
+      document.documentElement.classList.remove("ride-h");
+    };
   }, [sideways, travel]);
 
   /* ── the one number ── */
