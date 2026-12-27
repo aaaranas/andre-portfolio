@@ -33,6 +33,7 @@ import PitikDemo from "./stops/Pitik";
 import FragDemo from "./stops/Frag";
 import KomyutDemo from "./stops/Komyut";
 import IrregDemo from "./stops/Irreg";
+import IskoDemo from "./stops/Isko";
 import BidetDemo from "./stops/Bidet";
 
 const DEMOS: Record<PlayableId, { skin: string; Demo: () => React.ReactNode }> = {
@@ -40,6 +41,7 @@ const DEMOS: Record<PlayableId, { skin: string; Demo: () => React.ReactNode }> =
   "frag-avenue": { skin: "frag", Demo: FragDemo },
   "komyut-ta-bai": { skin: "komyut", Demo: KomyutDemo },
   irregskolar: { skin: "irreg", Demo: IrregDemo },
+  iskoarena: { skin: "isko", Demo: IskoDemo },
   "san-bidet-cebu": { skin: "bidet", Demo: BidetDemo },
 };
 

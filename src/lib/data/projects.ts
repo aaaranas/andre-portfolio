@@ -16,7 +16,8 @@ export type Project = {
 };
 
 /**
- * Every entry below maps 1:1 to a public repository on github.com/aaaranas.
+ * Every entry below maps 1:1 to a public repository, on github.com/aaaranas
+ * unless it was a team build.
  * Stacks are read off each repo's package.json / pubspec.yaml, not from memory.
  */
 export const projects: Project[] = [
@@ -134,6 +135,34 @@ export const projects: Project[] = [
     highlight: "Student tool",
     github: "https://github.com/aaaranas/irregskolar",
     live: "https://irregskolar.vercel.app",
+  },
+  {
+    id: "iskoarena",
+    name: "IskoArena",
+    repo: "irregulars2027/iskoarena",
+    category: "Civic Tech",
+    tagline: "Live scores and season standings for UP Cebu's intramurals",
+    description:
+      "The live hub for IskoLaro 2026, UP Cebu's five-day intramurals, built by a team of five. Admins run matches and enter scores; everyone else follows along from the landing page. Nobody types in a standings table: colleges are ranked by win percentage in every event straight from finished matches, and season points follow from that, so the leaderboard and the front page can never disagree. I owned the media page, a social feed where admins post photos and reels and everyone can like and comment in real time, and worked on the leaderboard, the player profiles and match management.",
+    metrics: [
+      "24 sports, 4 colleges, 230+ student-athletes",
+      "Standings computed from results, never typed in",
+      "My part: the media feed, with real-time likes and comments",
+    ],
+    stack: [
+      "Next.js 16",
+      "TypeScript",
+      "tRPC",
+      "Supabase",
+      "React Query",
+      "Tailwind CSS",
+      "Radix UI",
+      "Zod",
+    ],
+    role: "Full Stack, team of 5",
+    highlight: "Realtime · team build",
+    github: "https://github.com/irregulars2027/iskoarena",
+    live: "https://iskoarena-upc.vercel.app",
   },
   {
     id: "san-bidet-cebu",

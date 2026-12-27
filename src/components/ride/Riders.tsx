@@ -143,6 +143,22 @@ const CAST: Record<PlayableId, { skin: string; shirt: string; hat?: React.ReactN
       </g>
     ),
     prop: null },
+  iskoarena: { skin: "#a9693f", shirt: "#f06a1c",
+    hat: (
+      <g>
+        <path d="M5.300 16.200C3.800 7.200 9 2.500 16.300 2.500c6.500 0 10.900 3.700 10.700 9-6-1.500-11-1.300-15 .5l-.6 5.900q-3 2.300-6.100-1.700Z" fill={HAIR} />
+        <path d="M5.200 11.500q10.500-5.500 21.700-2.800l.1 3.300q-11.500-2.300-21.900 2.800Z" fill="#f4f6fb" /><path d="M5.200 11.500q10.500-5.500 21.700-2.800l.1 3.300q-11.500-2.300-21.900 2.800Z" fill="url(#r-cloth)" />
+      </g>
+    ),
+    prop: (
+      <g>
+        <path d="M23 46q7-3 6-11" stroke="#a9693f" strokeWidth="4.600" fill="none" strokeLinecap="round" />
+        <circle cx="28.500" cy="26" r="7.800" fill="#e8772a" />
+        <path d="M20.700 26h15.600M28.500 18.200v15.600M23 20.500q4.500 5.500 0 11M34 20.500q-4.500 5.500 0 11" stroke="#3a1508" strokeWidth=".9" fill="none" />
+        <circle cx="28.500" cy="26" r="7.800" fill="url(#r-skin)" /><path d="M24.500 21q2-1.700 4.500-1.500" stroke="#fff" strokeWidth="1.100" strokeLinecap="round" fill="none" opacity=".7" />
+        <Hand x={28} y={34} skin="#a9693f" />
+      </g>
+    ) },
   "san-bidet-cebu": { skin: "#e0a878", shirt: "#1593a5",
     prop: (
       <g fill="none" strokeLinecap="round">

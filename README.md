@@ -28,6 +28,7 @@ night at the last, and every project is a roadside billboard with a playable min
 | Frag Avenue | Re-weight five scores and watch the ranking explain itself |
 | Komyut ta Bai | Plan a trip with Dijkstra on a map of the province |
 | IrregSkolar | Pass subjects and see what each one unlocks |
+| IskoArena | Call intramurals matches and watch the season re-rank |
 | San Bidet Cebu | Hose down a wall |
 
 Playing a demo boards its passenger. The demos use sample data and say so on the board.
