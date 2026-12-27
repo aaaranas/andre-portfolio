@@ -116,7 +116,7 @@ export const projects: Project[] = [
     category: "Product",
     tagline: "Tap what you've passed, see exactly what you can enroll in next",
     description:
-      "Being an irregular student means hand-juggling prerequisites. IrregSkolar puts the whole curriculum on one sheet: mark what you have passed and it works out what you can take next, ranked by how many other subjects each one holds up. Then it plans the terms you have left, shows what would move if you failed something, and works out your GWA. There is no account to make, and what you enter stays in your browser. It comes with UP Cebu's BS Computer Science curriculum, and other programs can be imported from a study-plan PDF.",
+      "Being an irregular student means hand-juggling prerequisites. IrregSkolar puts the whole curriculum on one sheet: mark what you have passed and it works out what you can take next, ranked by how many other subjects each one holds up. Then it plans the terms you have left, shows what would move if you failed something, and works out your GWA. There is no account to make, and what you enter stays in your browser. It comes with UP Cebu's BS Computer Science curriculum, and other programs can be imported from a study-plan PDF. It installs like an app and works offline.",
     metrics: [
       "Next subjects ranked by how many others they unlock",
       "No account: marks and grades stay in your browser",
@@ -129,6 +129,7 @@ export const projects: Project[] = [
       "localStorage",
       "React Flow",
       "pdf.js",
+      "PWA",
     ],
     role: "Solo Dev",
     highlight: "Student tool",
