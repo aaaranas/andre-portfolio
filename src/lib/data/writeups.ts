@@ -54,7 +54,7 @@ export const writeups: Record<string, Writeup> = {
   "komyut-ta-bai": {
     title: "Komyut ta Bai: a Metro Cebu commute planner",
     summary: "Komyut ta Bai is a public transport planner for Metro Cebu that adjusts routes to floods, delays and full jeepneys reported by commuters.",
-    screenshot: "Komyut ta Bai's trip planner, asking where to, with a jeepney behind it",
+    screenshot: "Komyut ta Bai's plan for a Cebu BRT trip from IT Park to SM Seaside, with the time, fare and route map",
     sections: [
       { heading: "The problem", body: [
         "Jeepneys in Cebu run without published timetables, and conditions change by the hour. A street floods, a jeepney fills up, a trip takes twice as long. Commuters know, but a trip planner doesn't.",
