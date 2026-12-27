@@ -68,14 +68,14 @@ export const writeups: Record<string, Writeup> = {
         "All five sharing switches start off. Travel times are worked out on the phone, and raw location points never leave it. The consent text is in English and Cebuano, and anyone can download or delete their data.",
       ] },
       { heading: "Where it stands", body: [
-        "This is the software for a thesis project at UP Cebu, and still a pilot. The stops are in, but the routes are still being added, so it can't plan trips yet. Reports, alerts and the map already work.",
+        "This is the software for a thesis project at UP Cebu, and still a pilot. It plans trips on two services so far, Cebu BRT and MyBus, using their published stops and fares. Some stop positions and trip times are estimates I still have to confirm, and jeepney routes are still to be added.",
       ] },
     ],
   },
   irregskolar: {
     title: "IrregSkolar: subject planner for irregular UP students",
     summary: "IrregSkolar helps irregular UP students track passed subjects, see what they can take next, and plan the terms left. Includes UP Cebu BSCS.",
-    screenshot: "IrregSkolar's sign-in page, with a sample checklist you can tap without an account",
+    screenshot: "IrregSkolar's checklist for BS Computer Science, with the subjects you can take next highlighted",
     sections: [
       { heading: "What you can do with it", body: [
         "Tap the subjects you have passed and the ones you can take next light up. The list for next term puts the subjects holding up the most others first, and can fill your load up to your unit limit.",
@@ -86,7 +86,7 @@ export const writeups: Record<string, Writeup> = {
         "It comes with UP Cebu's BS Computer Science curriculum from 2018. Other programs can be added by importing the study-plan PDF, which pdf.js reads in the browser. You check every subject before it is saved.",
       ] },
       { heading: "How it is built", body: [
-        "A React app on Supabase. Row-level security in the database limits each student to their own records, so privacy doesn't depend on the interface. The prerequisite map is drawn with React Flow.",
+        "A React app with no backend. Marks, grades and imported study plans are kept in the browser's local storage, and nothing you enter is sent to a server. Devices don't sync, so you move your data with a backup file. The prerequisite map is drawn with React Flow.",
         "It is a personal planning tool, not an official UP system. Check your subjects with your adviser before you enrol.",
       ] },
     ],

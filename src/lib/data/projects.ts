@@ -87,7 +87,7 @@ export const projects: Project[] = [
     category: "Civic Tech",
     tagline: "A Metro Cebu commute planner that listens to commuters",
     description:
-      "Trip planning for Metro Cebu's jeepneys and buses that takes the road as it is today. Commuters report delays, flooding, full vehicles and road problems; a report counts only once enough independent evidence agrees, and then it changes routes in proportion to its confidence. It is the software for a UP Cebu thesis on participatory sensing. The stops are in and reporting works, and the routes are being added now, so it can't plan trips yet.",
+      "Trip planning for Metro Cebu's jeepneys and buses that takes the road as it is today. Commuters report delays, flooding, full vehicles and road problems; a report counts only once enough independent evidence agrees, and then it changes routes in proportion to its confidence. It is the software for a UP Cebu thesis on participatory sensing. It plans trips on Cebu BRT and MyBus today, and jeepney routes are still to be added.",
     metrics: [
       "Reports verified by independent evidence, not one tap",
       "Time-dependent Dijkstra over live conditions",
@@ -116,18 +116,17 @@ export const projects: Project[] = [
     category: "Product",
     tagline: "Tap what you've passed, see exactly what you can enroll in next",
     description:
-      "Being an irregular student means hand-juggling prerequisites. IrregSkolar puts the whole curriculum on one sheet: mark what you have passed and it works out what you can take next, ranked by how many other subjects each one holds up. Then it plans the terms you have left, shows what would move if you failed something, and works out your GWA. It comes with UP Cebu's BS Computer Science curriculum, and other programs can be imported from a study-plan PDF.",
+      "Being an irregular student means hand-juggling prerequisites. IrregSkolar puts the whole curriculum on one sheet: mark what you have passed and it works out what you can take next, ranked by how many other subjects each one holds up. Then it plans the terms you have left, shows what would move if you failed something, and works out your GWA. There is no account to make, and what you enter stays in your browser. It comes with UP Cebu's BS Computer Science curriculum, and other programs can be imported from a study-plan PDF.",
     metrics: [
       "Next subjects ranked by how many others they unlock",
-      "RLS-enforced per-student records",
+      "No account: marks and grades stay in your browser",
       "Term-by-term plan, with a \"what if I fail?\" check",
     ],
     stack: [
       "React 18",
       "Vite",
       "Tailwind CSS",
-      "Supabase",
-      "PostgreSQL + RLS",
+      "localStorage",
       "React Flow",
       "pdf.js",
     ],
