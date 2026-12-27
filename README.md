@@ -51,6 +51,12 @@ The other boards cover data and automation work, experience, education and certi
 All copy lives in [`src/lib/data`](src/lib/data), one file per subject. [`src/lib/boards.ts`](src/lib/boards.ts)
 shapes it for the information boards. A project with an empty `live` shows only its source link.
 
+### Keeping it current
+
+`npm run projects:changed` lists what each project's repository has gained since the portfolio last described it, clones the
+changed ones to a temporary folder and checks every live link. After updating the entries, record that with
+`npm run projects:changed -- --mark` (stored in `scripts/checked-commits.json`).
+
 ## Search
 
 Each project has its own page at `/projects/<id>`, written in [`writeups.ts`](src/lib/data/writeups.ts), with a 1200x630 screenshot in
