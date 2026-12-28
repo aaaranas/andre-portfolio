@@ -16,7 +16,7 @@ export const writeups: Record<string, Writeup> = {
   pitik: {
     title: "Pitik: digital camera and photobooth in the browser",
     summary: "Pitik is a nostalgic digital camera and photobooth that runs in the browser. 37 looks, printable strips, and photos that stay on your device.",
-    screenshot: "Pitik's home screen, with buttons to take a photo, start a roll and run the photobooth",
+    screenshot: "Pitik's home screen, a wall of coloured tiles that spells the name, with tiles to start a roll and open the photobooth",
     sections: [
       { heading: "What you can do with it", body: [
         "Open it and the camera is already running. Turn the dial to pick a camera, each with its own look, and press the shutter. There is no confirmation screen and no account to make.",
@@ -75,10 +75,10 @@ export const writeups: Record<string, Writeup> = {
   irregskolar: {
     title: "IrregSkolar: subject planner for irregular UP students",
     summary: "IrregSkolar helps irregular UP students track passed subjects, see what they can take next, and plan the terms left. Includes UP Cebu BSCS.",
-    screenshot: "IrregSkolar's checklist for BS Computer Science, with the subjects you can take next highlighted",
+    screenshot: "IrregSkolar's checklist for BS Computer Science, with passed subjects filled in and the ones you can take next outlined",
     sections: [
       { heading: "What you can do with it", body: [
-        "Tap the subjects you have passed and the ones you can take next light up. The list for next term puts the subjects holding up the most others first, and can fill your load up to your unit limit.",
+        "Tap the subjects you have passed and the ones you can take next get an outline. On a wide screen, point at a subject to draw lines to everything it needs and opens. The list for next term puts the subjects holding up the most others first, and can fill your load up to your unit limit.",
         "The plan lays out every remaining term. Ask what happens if you fail a subject and it shows which ones move, and whether you would need extra terms.",
         "There are calculators for your GWA, the average you need to reach a target, and the grade you need on the rest of a subject to pass it.",
       ] },
@@ -86,8 +86,8 @@ export const writeups: Record<string, Writeup> = {
         "It comes with UP Cebu's BS Computer Science curriculum from 2018. Other programs can be added by importing the study-plan PDF, which pdf.js reads in the browser. You check every subject before it is saved.",
       ] },
       { heading: "How it is built", body: [
-        "A React app with no backend. Marks, grades and imported study plans are kept in the browser's local storage, and nothing you enter is sent to a server. Devices don't sync, so you move your data with a backup file. The prerequisite map is drawn with React Flow.",
-        "It installs like an app and works offline, including the map and the PDF import. When there is a new version it asks before updating, so the page never reloads while you are in the middle of something.",
+        "A React app with no backend. Marks, grades and imported study plans are kept in the browser's local storage, and nothing you enter is sent to a server. Devices don't sync, so you move your data with a backup file.",
+        "It installs like an app and works offline, including the PDF import. When there is a new version it asks before updating, so the page never reloads while you are in the middle of something.",
         "It is a personal planning tool, not an official UP system. Check your subjects with your adviser before you enrol.",
       ] },
     ],

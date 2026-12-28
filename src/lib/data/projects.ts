@@ -127,7 +127,6 @@ export const projects: Project[] = [
       "Vite",
       "Tailwind CSS",
       "localStorage",
-      "React Flow",
       "pdf.js",
       "PWA",
     ],
