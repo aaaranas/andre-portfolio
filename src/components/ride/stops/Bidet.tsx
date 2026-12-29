@@ -150,8 +150,8 @@ export default function BidetDemo() {
         <canvas ref={water} width={W} height={H} aria-hidden />
         <svg viewBox="0 0 90 120" className="hose" aria-hidden>
           <path d="M70 120Q86 84 52 66" stroke="#aeb9c4" strokeWidth="9" fill="none" />
-          <path d="m12 34 26-16 24 44q3 12-8 14Z" fill="#fff" stroke="#0b4a5b" strokeWidth="3" />
-          <path d="m8 28 26-16 8 12-26 16Z" fill="#18a6b8" stroke="#0b4a5b" strokeWidth="3" />
+          <path d="m12 34 26-16 24 44q3 12-8 14Z" fill="#fff" stroke="#0d3b32" strokeWidth="3" />
+          <path d="m8 28 26-16 8 12-26 16Z" fill="#ff7d8a" stroke="#0d3b32" strokeWidth="3" />
         </svg>
       </div>
       <div className="bidet-bar">

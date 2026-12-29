@@ -17,8 +17,8 @@ import { PLAYABLE, type PlayableId } from "@/lib/ride";
 import { Driver, Rider, RiderDefs } from "./Riders";
 import { SKY_LOW, SKY_TOP, T } from "./sky";
 
-const INK = "#14213d";
-const EDGE = "#0a1330";
+const INK = "#0d3b32";
+const EDGE = "#062a22";
 const WINDOWS = [44, 87, 130, 173, 216, 259];
 const PILLARS = [28, 82, 125, 168, 211, 254, 297];
 
@@ -47,8 +47,8 @@ function Wheel({ cx, spin, night }: { cx: number; spin: MotionValue<number>; nig
         <circle r="18.500" fill="#59636f" />
         {[0, 72, 144, 216, 288].map((a) => (
           <g key={a} transform={`rotate(${a})`}>
-            <path d="M-4.500-4-6-16.500Q0-19 6-16.500L4.500-4Z" fill="#c4261b" />
-            <path d="M-3-5-4-16" stroke="#ff8d78" strokeWidth="1.200" opacity=".8" />
+            <path d="M-4.500-4-6-16.500Q0-19 6-16.500L4.500-4Z" fill="#e8344f" />
+            <path d="M-3-5-4-16" stroke="#ffb3b8" strokeWidth="1.200" opacity=".8" />
             <circle cx="0" cy="-8" r="1.100" fill="#e9eef3" transform="rotate(36)" />
           </g>
         ))}
@@ -123,7 +123,7 @@ export default function Jeep({
   const dark = useTransform(lights, (n) => n * 0.4);
   const wheelDark = useTransform(lights, (n) => n * 0.32);
   // The sun crosses the sky ahead of the jeepney, and its glint crosses the metal.
-  const glintX = useTransform(progress, [0, 0.74], [60, 440]);
+  const glintX = useTransform(progress, [0, 0.74], [440, 60]);
   const glint = useTransform(progress, [0, 0.3, 0.7, 0.78], [0.95, 0.75, 1, 0]);
   const softGlint = useTransform(glint, (g) => g * 0.6);
   const cabinGlow = useTransform(lights, (n) => n * 0.3);
@@ -160,22 +160,19 @@ export default function Jeep({
           <stop offset=".515" stopColor={EDGE} stopOpacity=".30" />
           <stop offset=".72" stopColor={EDGE} stopOpacity=".12" />
           <stop offset=".88" stopColor={EDGE} stopOpacity=".34" />
-          <stop offset="1" stopColor="#05081a" stopOpacity=".72" />
+          <stop offset="1" stopColor="#03150f" stopOpacity=".72" />
         </linearGradient>
         <linearGradient id="j-roof" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffd9cc" />
-          <stop offset=".16" stopColor="#f2513f" />
-          <stop offset=".6" stopColor="#c4261b" />
-          <stop offset="1" stopColor="#6e100d" />
+          <stop offset="0" stopColor="#d5f5e6" />
+          <stop offset=".16" stopColor="#2aa583" />
+          <stop offset=".6" stopColor="#0d6b53" />
+          <stop offset="1" stopColor="#06352b" />
         </linearGradient>
         <linearGradient id="j-sign" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffe27a" /><stop offset=".5" stopColor="#ffc914" /><stop offset="1" stopColor="#d99a00" />
-        </linearGradient>
-        <linearGradient id="j-letter" x1="0" y1="124" x2="0" y2="147" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#ffffff" /><stop offset=".64" stopColor="#d3dae4" /><stop offset="1" stopColor="#f4f6fa" />
+          <stop offset="0" stopColor="#fff4f0" /><stop offset=".5" stopColor="#ffd9d3" /><stop offset="1" stopColor="#f3a9a4" />
         </linearGradient>
         <linearGradient id="j-cabin" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#10141f" /><stop offset=".55" stopColor="#28304a" /><stop offset="1" stopColor="#141928" />
+          <stop offset="0" stopColor="#0a1c18" /><stop offset=".55" stopColor="#1f473d" /><stop offset="1" stopColor="#0b231d" />
         </linearGradient>
         <linearGradient id="j-seat" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#c0463c" /><stop offset=".35" stopColor="#8d2b26" /><stop offset="1" stopColor="#3f1213" />
@@ -192,7 +189,7 @@ export default function Jeep({
           <stop offset=".62" stopColor="#0d0e12" /><stop offset=".78" stopColor="#2c2e35" /><stop offset=".9" stopColor="#1b1c22" /><stop offset="1" stopColor="#08090c" />
         </radialGradient>
         <linearGradient id="j-dish" x1=".2" y1="0" x2=".8" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".42" /><stop offset=".42" stopColor="#fff" stopOpacity="0" /><stop offset=".62" stopColor="#05081a" stopOpacity=".1" /><stop offset="1" stopColor="#05081a" stopOpacity=".55" />
+          <stop offset="0" stopColor="#fff" stopOpacity=".42" /><stop offset=".42" stopColor="#fff" stopOpacity="0" /><stop offset=".62" stopColor="#03150f" stopOpacity=".1" /><stop offset="1" stopColor="#03150f" stopOpacity=".55" />
         </linearGradient>
         <radialGradient id="j-cap" cx=".36" cy=".3" r=".8">
           <stop offset="0" stopColor="#fff3bf" /><stop offset=".45" stopColor="#f0b210" /><stop offset="1" stopColor="#7a4c02" />
@@ -255,8 +252,8 @@ export default function Jeep({
         <path d="M343.200 79 351 103" stroke="#69727f" strokeWidth="1" strokeLinecap="round" />
         <g transform="translate(307 58)"><Driver /></g>
 
-        <path d="M30 48H346l4 9H30Z" fill="#05081a" opacity=".45" />
-        <motion.path d="M30 48H346l24 58H30Z" fill="#140a2c" style={{ opacity: dark }} />
+        <path d="M30 48H346l4 9H30Z" fill="#03150f" opacity=".45" />
+        <motion.path d="M30 48H346l24 58H30Z" fill="#04211b" style={{ opacity: dark }} />
 
         {/* pillars and windscreen */}
         {PILLARS.map((x) => <rect key={x} x={x} y="48" width="5" height="54" fill="url(#j-post)" />)}
@@ -267,24 +264,24 @@ export default function Jeep({
         {/* roof, rack and route board */}
         <g fill="none" stroke="#20242e" strokeWidth="4"><path d="M36 36V22H70M36 29H70M52 36V22" /></g>
         <g fill="none" stroke="#e8eef3" strokeWidth="1.600"><path d="M35.500 36V21.500H70M36 28.500H70M51.500 36V22" /></g>
-        <path d={ROOF} fill="url(#j-roof)" stroke="#3d0807" strokeWidth="1.200" />
-        <path d="M20 45.500H350" stroke="#ffc914" strokeWidth="3" /><path d="M20 44.400H349" stroke="#fff3b8" strokeWidth=".8" />
+        <path d={ROOF} fill="url(#j-roof)" stroke="#04211b" strokeWidth="1.200" />
+        <path d="M20 45.500H350" stroke="#ff5a6e" strokeWidth="3" /><path d="M20 44.400H349" stroke="#ffd0d2" strokeWidth=".8" />
         <g clipPath="url(#j-roofline)">
-          <motion.rect x="10" y="34" width="356" height="18" fill="#0a0f2c" style={{ opacity: dark }} />
+          <motion.rect x="10" y="34" width="356" height="18" fill="#04211b" style={{ opacity: dark }} />
           <motion.g style={{ x: inPaint, opacity: lights }}><Street lamps /></motion.g>
           <motion.ellipse cx="0" cy="38.500" rx="70" ry="3" fill="url(#j-glint)" style={{ x: glintX, opacity: glint }} />
         </g>
-        <rect x="70" y="9" width="244" height="26" rx="3" fill="url(#j-sign)" stroke="#2b2205" strokeWidth="1.600" />
-        <rect x="72" y="11" width="240" height="22" rx="2" fill="none" stroke="#fff3b8" strokeWidth=".8" opacity=".8" />
-        <text x="80" y="28.500" className="jeep-sign" fontSize="17" fill="#c4231b">12K</text>
-        <text x="121" y="28" className="jeep-sign" fontSize="13.500" fill={INK}>LAHUG–PRODUCTION</text>
+        <rect x="70" y="9" width="244" height="26" rx="3" fill="url(#j-sign)" stroke={EDGE} strokeWidth="1.600" />
+        <rect x="72" y="11" width="240" height="22" rx="2" fill="none" stroke="#0d3b32" strokeWidth=".8" opacity=".8" />
+        <text x="80" y="28.500" className="jeep-sign" fontSize="20" fill="#d3203d">12K</text>
+        <text x="124" y="28" className="jeep-sign" fontSize="17" fill={INK}>Lahug–Production</text>
 
         {/* body: enamel, a clear coat with the street in it, lettering, then night */}
         <g clipPath="url(#j-body)">
-          <path d={BODY} fill="#1147cf" />
-          <path d="M21 152H140q26 0 38-13t38-13H469v13H222q-18 0-30 13t-36 13H21Z" fill="#ffc914" />
-          <path d="M21 165H156q28 0 40-13t30-13H469v8H232q-20 0-32 13t-42 13H21Z" fill="#dc2f22" />
-          <path d="M21 151.500H140q26 0 38-13t38-13H469" fill="none" stroke="#fff" strokeWidth="1" opacity=".8" />
+          <path d={BODY} fill="#ffa91f" />
+          <path d="M21 152H140q26 0 38-13t38-13H469v13H222q-18 0-30 13t-36 13H21Z" fill="#fff1e6" />
+          <path d="M21 165H156q28 0 40-13t30-13H469v8H232q-20 0-32 13t-42 13H21Z" fill="#e8344f" />
+          <path d="M21 151.500H140q26 0 38-13t38-13H469" fill="none" stroke="#0d3b32" strokeWidth="1" opacity=".8" />
 
           {/* panel gaps, each with a lit lip, and a row of rivets */}
           {[92, 262, 372].map((x) => (
@@ -296,10 +293,10 @@ export default function Jeep({
 
           <rect x="20" y="100" width="452" height="76" fill="url(#j-coat)" />
           <motion.g style={{ x: inPaint, opacity: day }}><Street /></motion.g>
-          <text x="153.500" y="148" className="jeep-sign" fontSize="29" fill={EDGE} stroke={EDGE} strokeWidth="5" opacity=".45">ANDRE</text>
-          <text x="152" y="146" className="jeep-sign" fontSize="29" fill="url(#j-letter)" stroke={EDGE} strokeWidth="4.500" paintOrder="stroke">ANDRE</text>
+          <text x="153.500" y="148" className="jeep-sign" fontSize="36" fill={EDGE} stroke={EDGE} strokeWidth="5" opacity=".45">Andre</text>
+          <text x="152" y="146" className="jeep-sign" fontSize="36" fill="#0d3b32" stroke="#fff4ea" strokeWidth="5" paintOrder="stroke">Andre</text>
           <g fill="#fff" stroke={EDGE} strokeWidth=".8" transform="translate(48 -2)"><path d="m250 127 3 7 8 .6-6 5 2 7.600-7-4-7 4 2-7.600-6-5 8-.6Z" /><path d="m276 129 2.500 6 6.500.5-5 4 1.600 6.500-5.600-3.500-5.600 3.500 1.600-6.500-5-4 6.500-.5Z" /></g>
-          <motion.rect x="20" y="100" width="452" height="76" fill="#0a0f2c" style={{ opacity: dark }} />
+          <motion.rect x="20" y="100" width="452" height="76" fill="#04211b" style={{ opacity: dark }} />
           <motion.g style={{ x: inPaint, opacity: lights }}><Street lamps /></motion.g>
           <motion.ellipse cx="0" cy="121" rx="64" ry="9" fill="url(#j-glint)" style={{ x: glintX, opacity: softGlint }} />
         </g>
@@ -336,7 +333,7 @@ export default function Jeep({
         {/* the street again, in the metal */}
         <g clipPath="url(#j-metal)">
           <motion.g style={{ x: inChrome, opacity: day }}><Street /></motion.g>
-          <motion.rect x="0" y="30" width="520" height="150" fill="#0a0f2c" style={{ opacity: dark }} />
+          <motion.rect x="0" y="30" width="520" height="150" fill="#04211b" style={{ opacity: dark }} />
           <motion.g style={{ x: inChrome, opacity: lights }}><Street lamps /></motion.g>
         </g>
         <motion.g style={{ x: glintX, opacity: glint }}>

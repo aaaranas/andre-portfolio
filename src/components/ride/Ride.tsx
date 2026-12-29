@@ -59,7 +59,7 @@ const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 function PaintedName() {
   return (
     <h1 className="name" aria-label={personal.name}>
-      {["ANDRE", "MILAN", "ARAÑAS"].map((word, w) => (
+      {["Andre", "Milan", "Arañas"].map((word, w) => (
         <span key={word} className="name-word" aria-hidden="true">
           {[...word].map((ch, i) => (
             <motion.span
@@ -80,12 +80,12 @@ function PaintedName() {
   );
 }
 
-/** Everyone's aboard: one burst of Sinulog banner paper. */
+/** Everyone's aboard: one burst of punched ticket paper. */
 function Fiesta() {
   const bits = useMemo(
     () => Array.from({ length: 46 }, (_, i) => ({
       x: ((i * 37) % 100) - 50, r: (i * 83) % 720, d: (i % 9) * 0.05, s: 9 + (i % 5) * 3,
-      c: ["#ffc914", "#e23b2e", "#1450d2", "#0f9d6b", "#ff7fb0", "#fff"][i % 6],
+      c: ["#ffa91f", "#ff5a6e", "#0d3b32", "#7fd8b0", "#ffc2c0", "#fff"][i % 6],
     })), []);
   return (
     <div className="fiesta" aria-hidden="true">

@@ -9,10 +9,10 @@ import { motion } from "motion/react";
 import { useRide } from "../context";
 
 const COLLEGES = {
-  COS: { team: "Scions", color: "#5b9bff" },
-  CSS: { team: "Stallions", color: "#2fd098" },
-  CCAD: { team: "Phoenix", color: "#b9a2ff" },
-  SOM: { team: "Tycoons", color: "#ffb42e" },
+  COS: { team: "Scions", color: "#8cc4f0" },
+  CSS: { team: "Stallions", color: "#7fd8b0" },
+  CCAD: { team: "Phoenix", color: "#c9b2f5" },
+  SOM: { team: "Tycoons", color: "#ffbe4d" },
 } as const;
 type College = keyof typeof COLLEGES;
 const CODES = Object.keys(COLLEGES) as College[];

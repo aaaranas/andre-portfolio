@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { useRide } from "../context";
 
 const AXES = ["Weather", "Occasion", "Rotation", "Longevity", "Your rating"] as const;
-const INKS = ["#1450d2", "#d23a2c", "#0f7a4f", "#b34a00", "#7c2454"];
+const INKS = ["#0d6b53", "#d3203d", "#9a5200", "#6a3fb5", "#1f6f9c"];
 
 /** Invented bottles. The arithmetic below is real; nothing is narrated. */
 const BOTTLES = [

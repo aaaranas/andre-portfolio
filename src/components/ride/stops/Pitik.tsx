@@ -67,15 +67,15 @@ function scene(c: CanvasRenderingContext2D, t: number) {
   // jeepney
   const x = ((t % LAP) / LAP) * (W + 130) - 110;
   const y = 132 + Math.sin(t / 90) * 0.8;
-  c.fillStyle = "#e23b2e";
+  c.fillStyle = "#0d6b53";
   c.fillRect(x, y - 24, 72, 7);
-  c.fillStyle = "#26324f";
+  c.fillStyle = "#0b231d";
   c.fillRect(x + 4, y - 17, 66, 18);
   c.fillStyle = "#dfe7ee";
   for (let i = 0; i < 6; i++) c.fillRect(x + 4 + i * 13, y - 17, 2, 18);
-  c.fillStyle = "#1450d2";
+  c.fillStyle = "#ffa91f";
   c.fillRect(x, y, 92, 22);
-  c.fillStyle = "#ffc914";
+  c.fillStyle = "#e8344f";
   c.fillRect(x, y + 11, 92, 4);
   c.fillStyle = "#15161c";
   for (const wx of [18, 74]) {

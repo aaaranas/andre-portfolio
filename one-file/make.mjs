@@ -66,8 +66,8 @@ const app = await bundle({
 });
 
 const FACES = [
-  ["sign", "bungee-latin-400", 400], ["road", "barlow-latin-400", 400], ["road", "barlow-latin-600", 600],
-  ["road", "barlow-latin-700", 700], ["plate", "barlow-condensed-latin-600", 600],
+  ["sign", "shrikhand-latin-400", 400], ["road", "familjen-grotesk-latin-400", 400], ["road", "familjen-grotesk-latin-600", 600],
+  ["road", "familjen-grotesk-latin-700", 700], ["plate", "sofia-sans-extra-condensed-latin-700", 700],
 ];
 const fonts = await Promise.all(FACES.map(async ([family, file, weight]) => {
   const woff2 = await readFile(at("src/app/fonts", `${file}-normal.woff2`), "base64");

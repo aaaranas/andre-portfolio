@@ -5,26 +5,26 @@ import { Analytics } from "@vercel/analytics/react";
 import { RIDE_QUERY } from "@/lib/ride";
 import { NAME, SITE } from "@/lib/site";
 
-/* Self-hosted, one origin, preloaded. Bungee was drawn for painted street signage, Barlow for road signs. */
+/* Self-hosted, one origin, preloaded. Shrikhand comes from hand-painted shopfronts; Sofia Sans prints the ticket numbers. */
 const sign = localFont({
-  src: "./fonts/bungee-latin-400-normal.woff2",
+  src: "./fonts/shrikhand-latin-400-normal.woff2",
   variable: "--ff-sign",
   weight: "400",
   display: "swap",
 });
 const road = localFont({
   src: [
-    { path: "./fonts/barlow-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/barlow-latin-600-normal.woff2", weight: "600" },
-    { path: "./fonts/barlow-latin-700-normal.woff2", weight: "700" },
+    { path: "./fonts/familjen-grotesk-latin-400-normal.woff2", weight: "400" },
+    { path: "./fonts/familjen-grotesk-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/familjen-grotesk-latin-700-normal.woff2", weight: "700" },
   ],
   variable: "--ff-road",
   display: "swap",
 });
 const plate = localFont({
-  src: "./fonts/barlow-condensed-latin-600-normal.woff2",
+  src: "./fonts/sofia-sans-extra-condensed-latin-700-normal.woff2",
   variable: "--ff-plate",
-  weight: "600",
+  weight: "700",
   display: "swap",
 });
 
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#14213d",
+  themeColor: "#ffe3dd",
   colorScheme: "light",
 };
 

@@ -3,9 +3,33 @@ import { useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Project } from "@/lib/data/projects";
 import { IN_FILE } from "@/lib/in-file";
+import { PLAYABLE, STOPS } from "@/lib/ride";
 import { SITE, projectPath } from "@/lib/site";
+import { useRide } from "./context";
 
-/** A roadside billboard on two posts. Every stop is one; `skin` is its paint job. */
+/**
+ * The conductor's end of a ticket. Every playable stop has a number, and
+ * playing one punches it out on all the tickets. The route map announces the
+ * same count, so this copy is only for the eyes.
+ */
+function Punch({ stop }: { stop: number }) {
+  const { aboard } = useRide();
+  return (
+    <div className="punch" aria-hidden="true">
+      <span className="punch-no">12K</span>
+      <ol>
+        {PLAYABLE.map((id, i) => (
+          <li key={id} className={i + 1 === stop ? "is-here" : undefined}>
+            {i + 1}
+            {aboard.includes(id) && <motion.i initial={{ scale: 1.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 700, damping: 22 }} />}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** A fare ticket the size of a billboard, on two posts. Every stop is one; `skin` is its paper stock. */
 export function Board({
   id,
   skin,
@@ -26,7 +50,10 @@ export function Board({
         viewport={{ once: true, amount: 0.25 }}
         transition={{ type: "spring", stiffness: 120, damping: 9 }}
       >
-        <div className="board-face">{children}</div>
+        <div className="board-face">
+          {id !== "contact" && <Punch stop={STOPS.findIndex((s) => s.id === id)} />}
+          {id === "contact" ? children : <div className="board-body">{children}</div>}
+        </div>
       </motion.div>
     </section>
   );

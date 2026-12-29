@@ -7,6 +7,9 @@
  * step with the poles and billboards standing on it, and everything nearer the
  * viewer passes faster. Ride.tsx turns the wheels by the same scale.
  *
+ * The light is worked out properly, then printed: brightness sets how thick
+ * the ink lines are, the way tone is made on a ticket or a banknote.
+ *
  * Nothing is drawn unless something moved. Without WebGL the canvas never
  * shows and the flat CSS road underneath stays. The
  * same goes for machines too slow to draw it in time (see `cost`).
@@ -197,6 +200,16 @@ void main(){
   c *= 1.0 - 0.18 * smoothstep(0.8, 1.0, v);
   c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);          // filmic curve
   c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+
+  // two inks and a line screen
+  float lum = dot(c, vec3(0.3, 0.59, 0.11));
+  float tone = clamp(lum * 1.45 - 0.06, 0.0, 1.0);
+  float line = abs(fract(px.y / 5.0 + 0.22 * n.y) - 0.5) * 2.0;
+  float on = smoothstep(line - 0.22, line + 0.22, tone);
+  vec3 stock = mix(vec3(1.0, 0.82, 0.78), vec3(0.95, 0.55, 0.50), 0.55 * night);
+  float warm = smoothstep(0.10, 0.30, c.r - c.b) * asphalt;
+  stock = mix(stock, vec3(1.0, 0.70, 0.22), warm * night);
+  c = mix(mix(vec3(0.051, 0.231, 0.196), vec3(0.016, 0.110, 0.090), night), stock, on * (0.62 + 0.38 * tone));
   c += (hash(px.x * 1.7 + px.y * 91.3) - 0.5) / 255.0;
   gl_FragColor = vec4(c, 1.0);
 }`;
@@ -349,7 +362,7 @@ export default function Road({ progress, distance, speed, jeepX, jeepScale }: {
       gl.set("skyLow", ...linear(skyLow(p)));
       gl.set("skyTop", ...linear(skyTop(p)));
       gl.set("sun", sunR(p), sunG(p), sunB(p));
-      gl.set("sunX", w * (0.11 + 0.74 * Math.min(1, p / 0.74)));
+      gl.set("sunX", w * (0.76 - 0.64 * Math.min(1, p / 0.74)));
       gl.set("low", sunLow(p));
       gl.set("night", nightAt(p));
       gl.draw();

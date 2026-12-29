@@ -20,7 +20,7 @@ engineer from Cebu City, Philippines. Live at
 ## The ride
 
 The homepage is a jeepney trip across Cebu. Scrolling drives; the route runs from dawn at the first stop to
-night at the last, and every project is a roadside billboard with a playable miniature of what it does:
+night at the last, and every project is a billboard-sized fare ticket with a playable miniature of what it does:
 
 | Stop | What you can do there |
 |---|---|
@@ -31,13 +31,17 @@ night at the last, and every project is a roadside billboard with a playable min
 | IskoArena | Call intramurals matches and watch the season re-rank |
 | San Bidet Cebu | Hose down a wall |
 
-Playing a demo boards its passenger. The demos use sample data and say so on the board.
+Playing a demo boards its passenger and punches its number out of every ticket. The demos use sample data and say so on the ticket.
 
 `←` / `→` drive one stop at a time, every stop is a link (`/#komyut-ta-bai`), and clicking the jeepney honks.
 Small windows, phones and `prefers-reduced-motion` get the same stops as an ordinary vertical page; the
 threshold lives in [`src/lib/ride.ts`](src/lib/ride.ts), along with the route itself.
 
-The road is a WebGL shader ([`Road.tsx`](src/components/ride/Road.tsx)) lit by the time of day, with a flat CSS road where
+The look is a conductor's ticket pad: bottle-green ink on coloured stock, a second ink slightly off register, and
+perforated edges. Shrikhand is the lettering, Familjen Grotesk the text and Sofia Sans Extra Condensed the numbers. The inks
+are in [`ride.css`](src/components/ride/ride.css) and the sky's are in [`sky.ts`](src/components/ride/sky.ts).
+
+The road is a WebGL shader ([`Road.tsx`](src/components/ride/Road.tsx)) lit by the time of day and drawn as engraved lines, with a flat CSS road where
 there is no graphics hardware.
 
 Everything in [`src/components/ride`](src/components/ride) is driven by one sprung scroll value in `Ride.tsx`.
@@ -65,7 +69,7 @@ same data. `src/app/opengraph-image.jpg` is the homepage's link preview.
 
 ## The one-file version
 
-[`one-file/andre.jpg`](one-file/andre.jpg) is this whole portfolio in a single 1.2 MB file. The extension decides what it is:
+[`one-file/andre.jpg`](one-file/andre.jpg) is this whole portfolio in a single 1.3 MB file. The extension decides what it is:
 
 | Rename it to | What opens |
 |---|---|
