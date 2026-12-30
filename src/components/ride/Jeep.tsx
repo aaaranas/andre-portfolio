@@ -240,7 +240,7 @@ export default function Jeep({
                     animate={{ y: 0 }}
                     transition={{ type: "spring", stiffness: 260, damping: 13 }}
                   >
-                    <g transform={`translate(${x + 1} 58)`}><Rider id={id} /></g>
+                    <g transform={`translate(${x + 1} 58) scale(.32)`}><Rider id={id} /></g>
                   </motion.g>
                 )}
               </AnimatePresence>
@@ -250,7 +250,7 @@ export default function Jeep({
         {/* the driver */}
         <path d="M344 78 352 104" stroke="#0b0e16" strokeWidth="4" strokeLinecap="round" />
         <path d="M343.200 79 351 103" stroke="#69727f" strokeWidth="1" strokeLinecap="round" />
-        <g transform="translate(307 58)"><Driver /></g>
+        <g transform="translate(306 58) scale(.32)"><Driver /></g>
 
         <path d="M30 48H346l4 9H30Z" fill="#03150f" opacity=".45" />
         <motion.path d="M30 48H346l24 58H30Z" fill="#04211b" style={{ opacity: dark }} />

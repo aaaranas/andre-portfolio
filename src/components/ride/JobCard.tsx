@@ -7,7 +7,7 @@ import { IN_FILE } from "@/lib/in-file";
 import type { PlayableId } from "@/lib/ride";
 import { SITE, projectPath } from "@/lib/site";
 import { useJob } from "./context";
-import { Rider } from "./Riders";
+import { Portrait } from "./Riders";
 
 const CODE = "https://github.com/aaaranas/andre-portfolio/blob/main/src/lib/shift/judge.ts";
 const TABS = { job: "The job", server: "Behind the counter", facts: "About the app" } as const;
@@ -19,7 +19,7 @@ function Job({ stop }: { stop: PlayableId }) {
   return (
     <>
       <div className="job">
-        <svg className="job-face" viewBox="-3 -5 45 47" aria-hidden="true"><Rider id={stop} /></svg>
+        <Portrait id={stop} mood={!receipt ? (fare ? "happy" : "ask") : receipt.ok ? "happy" : "no"} />
         <div className="job-say">
           <AnimatePresence mode="wait" initial={false}>
             <motion.p key={receipt ? receipt.say + receipt.sent : job.ask} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
