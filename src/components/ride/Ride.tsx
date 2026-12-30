@@ -1,6 +1,7 @@
 "use client";
 /**
- * The ride: a portfolio you take a jeepney through.
+ * The ride: a portfolio you work a shift on. Each project is a passenger with
+ * a job; useShift.ts keeps the score and src/lib/shift judges it.
  *
  * One number drives everything. Scroll progress goes through a spring, and
  * the road, the wheels, the sky and the skyline are all functions of that
@@ -22,7 +23,9 @@ import { personal } from "@/lib/data/personal";
 import { projects } from "@/lib/data/projects";
 import { IN_FILE } from "@/lib/in-file";
 import { PLAYABLE, RIDE_QUERY, STOPS, type PlayableId } from "@/lib/ride";
+import type { Jobs } from "@/lib/shift/jobs";
 import { RideContext } from "./context";
+import { useShift } from "./useShift";
 import { honk } from "./honk";
 import Jeep from "./Jeep";
 import Road, { groundScale } from "./Road";
@@ -99,14 +102,14 @@ function Fiesta() {
   );
 }
 
-export default function Ride() {
+export default function Ride({ jobs }: { jobs: Jobs }) {
   const sideways = useSyncExternalStore(subscribeMode, () => matchMedia(RIDE_QUERY).matches, () => false);
   const calm = useReducedMotion() ?? false;
   const track = useRef<HTMLDivElement>(null);
   const spacer = useRef<HTMLDivElement>(null);
   const travel = useMotionValue(0);
   const [active, setActive] = useState(0);
-  const [aboard, setAboard] = useState<PlayableId[]>([]);
+  const shift = useShift(jobs);
   const [menu, setMenu] = useState(false);
 
   /* ── measure: how far is it from the first stop to the last? ── */
@@ -255,14 +258,12 @@ export default function Ride() {
     return () => { removeEventListener("keydown", onKey); removeEventListener("focusin", onFocus); };
   }, [sideways, active, goTo]);
 
-  const board = useCallback((id: PlayableId) => {
-    setAboard((a) => (a.includes(id) ? a : [...a, id]));
-  }, []);
-  const ctx = useMemo(() => ({ aboard, board, goTo }), [aboard, board, goTo]);
-  const full = aboard.length === PLAYABLE.length;
+  const { log } = shift;
+  const aboard = useMemo(() => PLAYABLE.filter((_, i) => log.fares[i] > 0), [log]);
+  const fares = log.fares.reduce((a, b) => a + b, 0);
 
   return (
-    <RideContext.Provider value={ctx}>
+    <RideContext.Provider value={{ aboard, fares, shift }}>
       <div className="ride">
         <a className="skip" href="#pitik" onClick={(e) => visit(e, "pitik")}>Skip to the projects</a>
         <World progress={progress} distance={distance} />
@@ -271,7 +272,7 @@ export default function Ride() {
         <header className="map">
           <a className="map-badge" href="#sakay" onClick={(e) => visit(e, "sakay")} aria-label="Back to the first stop">12K</a>
           <button className="map-toggle" aria-expanded={menu} aria-controls="route" onClick={() => setMenu(!menu)}>
-            {STOPS[active].name} <span>{menu ? "Close" : "Stops"}</span>
+            <b>{STOPS[active].name}</b> <span>{menu ? "Close" : "Stops"}</span>
           </button>
           <nav id="route" className={menu ? "is-open" : ""} aria-label="Stops">
             <ol>
@@ -285,7 +286,7 @@ export default function Ride() {
               ))}
             </ol>
           </nav>
-          <span className="map-count" role="status">{aboard.length}/{PLAYABLE.length} aboard</span>
+          <span className="map-count" role="status">{aboard.length}/{PLAYABLE.length}<span> aboard</span>{fares > 0 && <b>₱{fares}</b>}</span>
           {IN_FILE
             ? <a className="map-link" href="#contact" onClick={(e) => visit(e, "contact")}>Résumé</a>
             : <a className="map-link" href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a>}
@@ -301,12 +302,12 @@ export default function Ride() {
                   <a className="btn is-big" href="#pitik" onClick={(e) => visit(e, "pitik")}>Sakay na! Hop on</a>
                   <a className="btn is-paper" href="#experience" onClick={(e) => visit(e, "experience")}>Skip to my experience</a>
                 </div>
-                <p className="hero-hint">Scroll to drive. Play the demo at a stop and its passenger gets on.</p>
+                <p className="hero-hint">You&apos;re the conductor. Six passengers, six jobs, new every day, and a real server sets your fare.</p>
               </div>
             </section>
             {projects.map((p) => {
               const d = DEMOS[p.id as PlayableId];
-              return d ? <ProjectBoard key={p.id} project={p} skin={d.skin}><d.Demo /></ProjectBoard> : null;
+              return d ? <ProjectBoard key={p.id} project={p} stop={p.id as PlayableId} skin={d.skin}><d.Demo key={shift.jobs.day} /></ProjectBoard> : null;
             })}
             <SideStreets />
             <TripLog />
@@ -319,7 +320,7 @@ export default function Ride() {
           <Jeep spin={spin} pitch={pitch} bounce={bounce} lights={lights} progress={progress} ground={ground} aboard={aboard} />
           <button className="jeep-horn" onClick={() => { honk(); if (!calm) bounce.jump(-9); }} aria-label="Honk the horn" title="Beep beep" />
         </motion.div></div>
-        <AnimatePresence>{full && !calm && <Fiesta />}</AnimatePresence>
+        <AnimatePresence>{shift.party && !calm && <Fiesta />}</AnimatePresence>
       </div>
       <div ref={spacer} aria-hidden="true" />
     </RideContext.Provider>

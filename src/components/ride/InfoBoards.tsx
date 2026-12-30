@@ -106,7 +106,12 @@ export function Papers() {
 type Status = "idle" | "sending" | "sent";
 
 export function Terminus() {
-  const { aboard } = useRide();
+  const { aboard, fares, shift } = useRide();
+  const [copied, setCopied] = useState(false);
+  const ticket = shift.log.pass && fares > 0 ? `/shift/${shift.log.pass}` : undefined;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(location.origin + ticket); setCopied(true); } catch { /* the link itself is right there */ }
+  };
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
@@ -161,6 +166,13 @@ export function Terminus() {
         <aside className="ticket-stub">
           <p className="stub-route">12K</p>
           <p className="stub-count">{left === 0 ? "Full jeep. Everyone got on!" : `${aboard.length} of ${PLAYABLE.length} passengers aboard`}</p>
+          {ticket && (
+            <div className="stub-shift">
+              <p>Today&apos;s fares: <strong>₱{fares} of ₱{PLAYABLE.length * 20}</strong></p>
+              <a href={ticket}>Your shift ticket</a>
+              <button className="btn" onClick={copy}>{copied ? "Link copied" : "Copy its link"}</button>
+            </div>
+          )}
           <p>{personal.availability.note}</p>
           <ul>
             <li><a href={`mailto:${personal.email}`}>{personal.email}</a></li>

@@ -1,59 +1,29 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { motion } from "motion/react";
-import { useRide } from "../context";
+import { SUBJECTS, offered } from "@/lib/shift/data";
+import { useJob } from "../context";
+import { HandIn } from "../JobCard";
 
-/** A small sample curriculum. `at` is the grid cell: column, row. */
-const SUBJECTS: { code: string; needs: string[]; at: [number, number] }[] = [
-  { code: "Programming 1", needs: [], at: [0, 0] },
-  { code: "Discrete Math", needs: [], at: [0, 2] },
-  { code: "Programming 2", needs: ["Programming 1"], at: [1, 0] },
-  { code: "Architecture", needs: ["Programming 1", "Discrete Math"], at: [1, 2] },
-  { code: "Data Structures", needs: ["Programming 2", "Discrete Math"], at: [2, 1] },
-  { code: "Databases", needs: ["Data Structures"], at: [3, 0] },
-  { code: "Algorithms", needs: ["Data Structures"], at: [3, 1] },
-  { code: "Operating Systems", needs: ["Data Structures", "Architecture"], at: [3, 2] },
-  { code: "Software Eng.", needs: ["Databases"], at: [4, 0] },
-  { code: "Thesis", needs: ["Software Eng.", "Algorithms"], at: [5, 1] },
-];
 const by = Object.fromEntries(SUBJECTS.map((s) => [s.code, s]));
-
-/** Everything that sits, directly or not, behind a subject. */
-function downstream(code: string): Set<string> {
-  const out = new Set<string>();
-  const walk = (c: string) => {
-    for (const s of SUBJECTS) if (s.needs.includes(c) && !out.has(s.code)) { out.add(s.code); walk(s.code); }
-  };
-  walk(code);
-  return out;
-}
-const UNLOCKS = Object.fromEntries(SUBJECTS.map((s) => [s.code, downstream(s.code)]));
 
 const CW = 103, CH = 74, BW = 87, BH = 40;
 const pos = ([c, r]: [number, number]) => [c * CW + 4, r * CH + 8] as const;
 
 export default function IrregDemo() {
-  const [passed, setPassed] = useState<Set<string>>(() => new Set(["Programming 1"]));
-  const { board } = useRide();
+  const { job } = useJob("irregskolar");
+  const { load, late } = job;
+  const [semesters, setSemesters] = useState<string[][]>([]);
+  const [taking, setTaking] = useState<string[]>([]);
+  const passed = new Set([...job.passed, ...semesters.flat()]);
+  const now = semesters.length + 1;
+  const done = passed.has("Thesis");
+  const isOpen = (code: string) => !passed.has(code) && by[code].needs.every((n) => passed.has(n));
 
-  const open = useMemo(
-    () => SUBJECTS.filter((s) => !passed.has(s.code) && s.needs.every((n) => passed.has(n)))
-      .sort((a, b) => UNLOCKS[b.code].size - UNLOCKS[a.code].size),
-    [passed],
-  );
-
-  const toggle = (code: string) => {
-    setPassed((prev) => {
-      const next = new Set(prev);
-      if (next.has(code)) {
-        // Un-passing a prerequisite un-passes everything that relied on it.
-        next.delete(code);
-        for (const d of UNLOCKS[code]) next.delete(d);
-      } else next.add(code);
-      return next;
-    });
-    board("irregskolar");
-  };
+  const toggle = (code: string) =>
+    setTaking((t) => (t.includes(code) ? t.filter((c) => c !== code) : t.length < load ? [...t, code] : t));
+  const finish = () => { setSemesters([...semesters, taking]); setTaking([]); };
+  const restart = () => { setSemesters([]); setTaking([]); };
 
   return (
     <div className="d-irreg">
@@ -75,32 +45,36 @@ export default function IrregDemo() {
           </svg>
           {SUBJECTS.map((s) => {
             const [left, top] = pos(s.at);
-            const state = passed.has(s.code) ? "passed" : open.includes(s) ? "open" : "locked";
+            const wait = !offered(s.code, late, now);
+            const picked = taking.includes(s.code);
+            const state = passed.has(s.code) ? "passed" : picked ? "taking" : isOpen(s.code) && !wait ? "open" : "locked";
             return (
               <motion.button
                 key={s.code} className={`subj is-${state}`} style={{ left, top, width: BW, height: BH }}
-                disabled={state === "locked"} aria-pressed={state === "passed"} onClick={() => toggle(s.code)}
-                animate={{ scale: state === "open" ? [1, 1.12, 1] : 1 }} transition={{ duration: 0.35, delay: state === "open" ? 0.25 : 0 }}
+                disabled={state === "passed" || state === "locked" || (state === "open" && taking.length >= load)} aria-pressed={picked} onClick={() => toggle(s.code)}
+                animate={{ scale: state === "open" ? [1, 1.12, 1] : 1 }} transition={{ duration: 0.35 }}
                 whileTap={{ scale: 0.92 }}
               >
-                {s.code}
+                {s.code}{s.code === late && !passed.has(late) && <small>{wait ? "not this sem" : "offered now"}</small>}
               </motion.button>
             );
           })}
         </div>
       </div>
-      <div className="next-up" aria-live="polite">
-        <h3>{open.length ? "Take next" : "Nothing left to take. Congrats!"}</h3>
-        <ol>
-          {open.map((s) => (
-            <motion.li key={s.code} layout initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
-              <span>{s.code}</span>
-              <span>{UNLOCKS[s.code].size ? `unlocks ${UNLOCKS[s.code].size}` : "last in line"}</span>
-            </motion.li>
-          ))}
+      <div className="terms">
+        <ol aria-label="Your plan">
+          {semesters.map((s, i) => <li key={i}><b>{i + 1}</b> {s.join(", ") || "Nothing taken"}</li>)}
+          {!done && <li className="is-now" aria-live="polite"><b>{now}</b> {taking.join(", ") || `Tap up to ${load} subjects above`}</li>}
         </ol>
       </div>
-      <p className="demo-note">Tap a subject to pass it. Sample curriculum.</p>
+      <HandIn stop="irregskolar" answer={done ? { semesters } : undefined}
+        extra={<>
+          {!done && <button className="btn" onClick={finish}>{taking.length ? `Finish semester ${now}` : `Skip semester ${now}`}</button>}
+          {semesters.length > 0 && <button className="btn" onClick={restart}>Start over</button>}
+        </>}>
+        Hand in this plan
+      </HandIn>
+      <p className="demo-note">Dark subjects are passed. Sample curriculum.</p>
     </div>
   );
 }

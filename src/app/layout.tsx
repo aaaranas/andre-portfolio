@@ -27,6 +27,14 @@ const plate = localFont({
   weight: "700",
   display: "swap",
 });
+/* None of the three has a ₱, so this is Familjen Grotesk's, one glyph, ahead of them all. */
+const peso = localFont({
+  src: "./fonts/familjen-grotesk-peso-700-normal.woff2",
+  variable: "--ff-peso",
+  display: "swap",
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+20B1" }],
+});
 
 /**
  * Runs before first paint: picks the sideways layout (html.ride-h) when the
@@ -61,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${sign.variable} ${road.variable} ${plate.variable}`}
+      className={`${sign.variable} ${road.variable} ${plate.variable} ${peso.variable}`}
       suppressHydrationWarning
     >
       <head>

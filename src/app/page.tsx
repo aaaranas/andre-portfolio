@@ -1,8 +1,13 @@
 import Ride from "@/components/ride/Ride";
 import "@/components/ride/ride.css";
+import { today } from "@/lib/shift/day";
+import { jobsFor } from "@/lib/shift/jobs";
 import { personal } from "@/lib/data/personal";
 import { projects } from "@/lib/data/projects";
 import { NAME, PERSON_ID, SITE, ld, projectPath } from "@/lib/site";
+
+/** Built again every hour, so the page arrives with the day's jobs already in it. */
+export const revalidate = 3600;
 
 /** Structured data, so a search engine reads a person and their work, not just a page. */
 const about = {
@@ -36,7 +41,7 @@ export default function Home() {
   return (
     <>
       <script {...ld(about)} />
-      <Ride />
+      <Ride jobs={jobsFor(today())} />
     </>
   );
 }

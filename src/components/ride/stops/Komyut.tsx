@@ -1,10 +1,11 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { motion } from "motion/react";
-import { useRide } from "../context";
+import { LINKS, linkBetween } from "@/lib/shift/data";
+import { useJob } from "../context";
+import { HandIn } from "../JobCard";
 
-type Mode = "bus" | "v-hire" | "ferry";
-/** Real places at their real coordinates; travel times are rounded for the demo. */
+/** Real places at their real coordinates, and which side their name goes. */
 const PLACES: Record<string, { at: [lon: number, lat: number]; side: "l" | "r"; dy?: number }> = {
   "Cebu City": { at: [123.9, 10.3], side: "r" },
   Danao: { at: [124.03, 10.52], side: "r" },
@@ -18,56 +19,7 @@ const PLACES: Record<string, { at: [lon: number, lat: number]; side: "l" | "r"; 
   Moalboal: { at: [123.4, 9.94], side: "l" },
   Oslob: { at: [123.43, 9.54], side: "r" },
 };
-const LINKS: [string, string, Mode, number][] = [
-  ["Cebu City", "Danao", "bus", 75],
-  ["Danao", "Bogo", "bus", 110],
-  ["Cebu City", "Hagnaya", "v-hire", 190],
-  ["Bogo", "Hagnaya", "bus", 25],
-  ["Hagnaya", "Santa Fe", "ferry", 80],
-  ["Danao", "Camotes", "ferry", 130],
-  ["Cebu City", "Toledo", "v-hire", 90],
-  ["Cebu City", "Carcar", "bus", 80],
-  ["Toledo", "Carcar", "bus", 85],
-  ["Carcar", "Argao", "bus", 50],
-  ["Carcar", "Moalboal", "bus", 95],
-  ["Argao", "Oslob", "bus", 85],
-  ["Moalboal", "Oslob", "bus", 100],
-];
 const NAMES = Object.keys(PLACES);
-
-type Leg = { from: string; to: string; mode: Mode; min: number };
-
-/** Dijkstra. Returns the legs, plus the order in which places were settled. */
-function plan(from: string, to: string): { legs: Leg[]; settled: string[]; total: number } {
-  const dist = new Map<string, number>([[from, 0]]);
-  const via = new Map<string, Leg>();
-  const settled: string[] = [];
-  for (;;) {
-    let here: string | undefined;
-    for (const [n, d] of dist)
-      if (!settled.includes(n) && (here === undefined || d < dist.get(here)!)) here = n;
-    if (here === undefined) break;
-    settled.push(here);
-    if (here === to) break;
-    for (const [a, b, mode, min] of LINKS) {
-      const next = a === here ? b : b === here ? a : undefined;
-      if (!next || settled.includes(next)) continue;
-      const d = dist.get(here)! + min;
-      if (d < (dist.get(next) ?? Infinity)) {
-        dist.set(next, d);
-        via.set(next, { from: here, to: next, mode, min });
-      }
-    }
-  }
-  const legs: Leg[] = [];
-  for (let n = to; n !== from; ) {
-    const leg = via.get(n);
-    if (!leg) break;
-    legs.unshift(leg);
-    n = leg.from;
-  }
-  return { legs, settled, total: dist.get(to) ?? 0 };
-}
 
 const S = 214;
 const px = ([lon, lat]: [number, number]): [number, number] => [
@@ -88,23 +40,23 @@ const MACTAN = poly([[123.95, 10.27], [123.98, 10.33], [124.04, 10.32], [124.02,
 
 const hm = (m: number) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
 
-export default function KomyutDemo() {
-  const [from, setFrom] = useState("Argao");
-  const [to, setTo] = useState("Santa Fe");
-  const [next, setNext] = useState<"from" | "to">("from");
-  const { board } = useRide();
-  const trip = useMemo(() => plan(from, to), [from, to]);
+const line = (path: string[]) => "M" + path.map((n) => px(PLACES[n].at).join(" ")).join("L");
 
-  const choose = (which: "from" | "to", name: string) => {
-    // Picking the place already at the other end swaps the trip around.
-    if (which === "from") { if (name === to) setTo(from); setFrom(name); }
-    else { if (name === from) setFrom(to); setTo(name); }
-    setNext(which === "from" ? "to" : "from");
-    board("komyut-ta-bai");
-  };
-  const route = trip.legs.length
-    ? "M" + [trip.legs[0].from, ...trip.legs.map((l) => l.to)].map((n) => px(PLACES[n].at).join(" ")).join("L")
-    : "";
+export default function KomyutDemo() {
+  const { job, receipt } = useJob("komyut-ta-bai");
+  const { from, to, closed } = job;
+  const [path, setPath] = useState([from]);
+  const here = path[path.length - 1];
+  const there = here === to;
+  const shut = (a: string, b: string) => closed.includes(a) && closed.includes(b);
+  const onward = there ? [] : LINKS.flatMap(([a, b, mode, min]) => {
+    const next = a === here ? b : b === here ? a : "";
+    return next && !path.includes(next) && !shut(a, b) ? [{ next, mode, min }] : [];
+  });
+  const legs = path.slice(1).map((n, i) => ({ to: n, mode: linkBetween(path[i], n)![2], min: linkBetween(path[i], n)![3] }));
+  // The judge's route, until the visitor starts changing theirs.
+  const best = receipt?.reveal?.kind === "route" && receipt.sent === JSON.stringify({ path }) ? receipt.reveal : undefined;
+  const go = (n: string) => { if (onward.some((o) => o.next === n)) setPath([...path, n]); };
 
   return (
     <div className="d-komyut">
@@ -114,52 +66,49 @@ export default function KomyutDemo() {
         {LINKS.map(([a, b, mode]) => {
           const [x1, y1] = px(PLACES[a].at);
           const [x2, y2] = px(PLACES[b].at);
-          return <path key={a + b} d={`M${x1} ${y1}L${x2} ${y2}`} className={`link is-${mode}`} />;
+          const [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2];
+          return (
+            <g key={a + b}>
+              <path d={`M${x1} ${y1}L${x2} ${y2}`} className={`link is-${mode}`} />
+              {shut(a, b) && <path d={`M${mx - 7} ${my - 7}l14 14m0-14l-14 14`} className="shut" />}
+            </g>
+          );
         })}
-        <motion.path
-          key={from + to} d={route} className="trip"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-          transition={{ duration: 0.35 + trip.legs.length * 0.22, delay: trip.settled.length * 0.06, ease: "easeInOut" }}
-        />
+        {best && <motion.path d={line(best.path)} className="best" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1, delay: best.settled.length * 0.12, ease: "easeInOut" }} />}
+        {path.length > 1 && <motion.path key={path.length} d={line(path)} className="trip" initial={{ pathLength: 1 - 1 / path.length }} animate={{ pathLength: 1 }} transition={{ duration: 0.35 }} />}
         {NAMES.map((n) => {
           const [x, y] = px(PLACES[n].at);
-          const order = trip.settled.indexOf(n);
-          const end = n === from || n === to;
+          const order = best?.settled.indexOf(n) ?? -1;
+          const next = onward.some((o) => o.next === n);
           return (
-            <g key={n} className={`place${end ? " is-end" : ""}`} onClick={() => choose(next, n)}>
+            <g key={n} className={`place${n === from || n === to ? " is-end" : ""}${next ? " is-next" : ""}`} onClick={() => go(n)}>
               <circle cx={x} cy={y} r="17" fill="transparent" />
               {order >= 0 && (
-                <motion.circle
-                  key={from + to} cx={x} cy={y} r="13" className="ping"
-                  initial={{ scale: 0, opacity: 0.9 }} animate={{ scale: 1.5, opacity: 0 }}
-                  transition={{ duration: 0.6, delay: order * 0.06 }}
-                />
+                <motion.circle cx={x} cy={y} r="13" className="ping" initial={{ scale: 0, opacity: 0.9 }} animate={{ scale: 1.5, opacity: 0 }} transition={{ duration: 0.7, delay: order * 0.12 }} />
               )}
-              <circle cx={x} cy={y} r={end ? 6.5 : 4} className="dot" />
+              <circle cx={x} cy={y} r={n === here ? 8 : n === from || n === to || next ? 6 : 4} className="dot" />
               <text x={PLACES[n].side === "r" ? x + 10 : x - 10} y={y + 4 + (PLACES[n].dy ?? 0)} textAnchor={PLACES[n].side === "r" ? "start" : "end"}>{n}</text>
             </g>
           );
         })}
       </svg>
       <div className="plan">
-        <p className="plan-ask">Asa ta, Bai?</p>
-        {(["from", "to"] as const).map((w) => (
-          <label key={w}>
-            <span>{w === "from" ? "From" : "To"}</span>
-            <select value={w === "from" ? from : to} onChange={(e) => choose(w, e.target.value)}>
-              {NAMES.map((n) => <option key={n}>{n}</option>)}
-            </select>
-          </label>
-        ))}
-        <ol className="legs" aria-live="polite">
-          {trip.legs.map((l, i) => (
-            <motion.li key={from + to + l.to} initial={{ x: 24, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.25 + i * 0.12 }}>
-              <b>{l.mode}</b> to {l.to} <span>{l.min} min</span>
-            </motion.li>
-          ))}
+        <p className="plan-ask">{there ? "Abot na!" : "Asa ta, Bai?"}</p>
+        <ol className="legs" aria-label="Your trip">
+          <li>Start in {from}</li>
+          {legs.map((l) => <li key={l.to}><b>{l.mode}</b> to {l.to} <span>{l.min} min</span></li>)}
         </ol>
-        <p className="plan-total">{hm(trip.total)}</p>
-        <p className="demo-note">Dijkstra, run in your browser: {trip.settled.length} of {NAMES.length} places checked. Rounded sample times.</p>
+        {!there && (
+          <div className="onward" role="group" aria-label={`Leaving ${here}`}>
+            {onward.map((o) => <button key={o.next} className="chip" onClick={() => go(o.next)}>{o.mode} to {o.next}, {o.min} min</button>)}
+            {onward.length === 0 && <p>Nowhere new to go from {here}.</p>}
+          </div>
+        )}
+        <p className="plan-total">{hm(legs.reduce((t, l) => t + l.min, 0))}</p>
+        <HandIn stop="komyut-ta-bai" answer={there ? { path } : undefined}
+          extra={path.length > 1 && <button className="btn" onClick={() => setPath(path.slice(0, -1))}>Go back a stop</button>}>
+          Hand in this trip
+        </HandIn>
       </div>
     </div>
   );

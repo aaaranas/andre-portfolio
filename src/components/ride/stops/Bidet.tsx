@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { useRide } from "../context";
+import { motion } from "motion/react";
+import { useJob } from "../context";
+import { HandIn } from "../JobCard";
 
 const W = 560, H = 340, TILE = 70;
 const CLEAN_AT = 0.86;
@@ -28,8 +29,10 @@ export default function BidetDemo() {
   const aim = useRef({ on: false, x: W / 2, y: H / 2 });
   const wake = useRef<() => void>(() => {});
   const [clean, setClean] = useState(0);
-  const { board } = useRide();
-  const done = clean >= CLEAN_AT;
+  const { job } = useJob("san-bidet-cebu");
+  const [calls, setCalls] = useState<Record<number, boolean>>({});
+  /** Stays true: a report that has been read can't be covered again. */
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     const d = dirt.current?.getContext("2d", { willReadFrequently: true });
@@ -46,6 +49,7 @@ export default function BidetDemo() {
       let clear = 0, n = 0;
       for (let i = 3; i < px.length; i += 4 * 37) { n++; if (px[i] < 70) clear++; }
       setClean(clear / n);
+      if (clear / n >= CLEAN_AT) setDone(true);
     };
     const tick = () => {
       frame++;
@@ -108,13 +112,11 @@ export default function BidetDemo() {
     move(e);
     aim.current.on = true;
     wake.current();
-    board("san-bidet-cebu");
   };
   const stop = () => { aim.current.on = false; };
 
   /** The keyboard route: sweep the whole wall once. */
   const rinse = () => {
-    board("san-bidet-cebu");
     const t0 = performance.now();
     const sweep = (now: number) => {
       const t = (now - t0) / 2600;
@@ -127,25 +129,24 @@ export default function BidetDemo() {
     };
     requestAnimationFrame(sweep);
   };
-  const dirty = () => {
-    const c = dirt.current?.getContext("2d", { willReadFrequently: true });
-    if (c) grime(c);
-    setClean(0);
-  };
-
   return (
     <div className="d-bidet">
-      <div className="wall" style={{ backgroundSize: `${(TILE / W) * 100}% ${(TILE / H) * 100}%` }}
-        onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop}>
-        <div className="wall-msg" aria-hidden={!done}>
-          <AnimatePresence>
-            {done && (
-              <motion.div initial={{ scale: 0, rotate: -25 }} animate={{ scale: 1, rotate: -6 }} exit={{ scale: 0 }} transition={{ type: "spring", stiffness: 300, damping: 14 }} className="stamp">
-                Limpyo!
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+      <div className={`wall${done ? " is-done" : ""}`} style={{ backgroundSize: `${(TILE / W) * 100}% ${(TILE / H) * 100}%` }}
+        onPointerDown={done ? undefined : start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop}>
+        <ul className="reports">
+          {job.reports.map((r) => (
+            <li key={r.id}>
+              <strong>{r.place}</strong>
+              <span>{r.bidet ? "Has a bidet" : "Only a tabo"}, rated {r.ratings.join(", ")}</span>
+              <span>Nearest pin {r.nearest < 1000 ? `${r.nearest} m` : `${Math.round(r.nearest / 1000)} km`} away</span>
+              <div role="group" aria-label={`Report from ${r.place}`}>
+                {([true, false] as const).map((yes) => (
+                  <button key={String(yes)} disabled={!done} aria-pressed={calls[r.id] === yes} onClick={() => setCalls({ ...calls, [r.id]: yes })}>{yes ? "Approve" : "Reject"}</button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
         <canvas ref={dirt} width={W} height={H} aria-hidden />
         <canvas ref={water} width={W} height={H} aria-hidden />
         <svg viewBox="0 0 90 120" className="hose" aria-hidden>
@@ -158,9 +159,10 @@ export default function BidetDemo() {
         <span className="meter" role="img" aria-label={`${Math.round(clean * 100)} percent clean`}>
           <motion.i animate={{ scaleX: clean }} initial={false} />
         </span>
-        <button className="btn" onClick={done ? dirty : rinse}>{done ? "Make a mess again" : "Rinse it for me"}</button>
+        {!done && <button className="btn" onClick={rinse}>Rinse it for me</button>}
       </div>
-      <p className="demo-note">{done ? "Cleared for the map. In the app, a moderator makes that call." : "Press and drag on the wall to spray."}</p>
+      <HandIn stop="san-bidet-cebu" answer={done && job.reports.every((r) => r.id in calls) ? { approve: job.reports.filter((r) => calls[r.id]).map((r) => r.id) } : undefined}>Send to the map</HandIn>
+      <p className="demo-note">{done ? "Approve or reject all four. In the app, a moderator does this. Sample reports." : "Press and drag to hose down the wall."}</p>
     </div>
   );
 }

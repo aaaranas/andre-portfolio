@@ -1,20 +1,21 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useRide } from "../context";
+import { LOOK_NAMES } from "@/lib/shift/data";
+import { HandIn } from "../JobCard";
 
 /**
  * A look is data, the way the real app does it: three tone curves baked into
  * lookup tables, then one pass over the pixels.
  */
-type Look = { name: string; sat: number; r: Curve; g: Curve; b: Curve };
+type Look = { sat: number; r: Curve; g: Curve; b: Curve };
 type Curve = [lift: number, gamma: number, gain: number];
 const LOOKS: Look[] = [
-  { name: "Natural", sat: 1, r: [0, 1, 1], g: [0, 1, 1], b: [0, 1, 1] },
-  { name: "Fiesta", sat: 1.5, r: [0.02, 0.86, 1.06], g: [0, 1, 1], b: [0.05, 1.15, 0.92] },
-  { name: "Lola's album", sat: 0.55, r: [0.16, 0.9, 0.86], g: [0.11, 1, 0.8], b: [0.09, 1.2, 0.62] },
-  { name: "Night bus", sat: 0.8, r: [0, 1.5, 0.75], g: [0.02, 1.15, 0.95], b: [0.12, 0.8, 1] },
-  { name: "Newsprint", sat: 0, r: [0.04, 1.3, 1.08], g: [0.04, 1.3, 1.06], b: [0.03, 1.3, 1] },
+  { sat: 1, r: [0, 1, 1], g: [0, 1, 1], b: [0, 1, 1] },
+  { sat: 1.5, r: [0.02, 0.86, 1.06], g: [0, 1, 1], b: [0.05, 1.15, 0.92] },
+  { sat: 0.55, r: [0.16, 0.9, 0.86], g: [0.11, 1, 0.8], b: [0.09, 1.2, 0.62] },
+  { sat: 0.8, r: [0, 1.5, 0.75], g: [0.02, 1.15, 0.95], b: [0.12, 0.8, 1] },
+  { sat: 0, r: [0.04, 1.3, 1.08], g: [0.04, 1.3, 1.06], b: [0.03, 1.3, 1] },
 ];
 const bake = ([lift, gamma, gain]: Curve) =>
   Uint8ClampedArray.from({ length: 256 }, (_, i) => (lift + Math.pow(i / 255, gamma) * (gain - lift)) * 255);
@@ -101,15 +102,14 @@ function develop(c: CanvasRenderingContext2D, look: number) {
   c.putImageData(img, 0, 0);
 }
 
-type Shot = { id: number; src: string; look: string; caught: boolean; tilt: number };
+type Shot = { id: number; src: string; look: number; offset: number; tilt: number };
 
 export default function PitikDemo() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const subject = useRef(0);
-  const lookRef = useRef(1);
-  const [look, setLook] = useState(1);
+  const lookRef = useRef(0);
+  const [look, setLook] = useState(0);
   const [shots, setShots] = useState<Shot[]>([]);
-  const { board } = useRide();
 
   useEffect(() => {
     const el = canvas.current;
@@ -157,11 +157,10 @@ export default function PitikDemo() {
     if (!canvas.current) return;
     const id = Date.now();
     setShots((s) => [
-      { id, src: canvas.current!.toDataURL("image/jpeg", 0.85), look: LOOKS[lookRef.current].name,
-        caught: Math.abs(subject.current - W / 2) < 34, tilt: (id % 13) - 6 },
+      { id, src: canvas.current!.toDataURL("image/jpeg", 0.85), look: lookRef.current,
+        offset: Math.round(subject.current - W / 2), tilt: (id % 13) - 6 },
       ...s,
     ].slice(0, 3));
-    board("pitik");
   };
 
   return (
@@ -177,12 +176,12 @@ export default function PitikDemo() {
         <button className="cam-shutter" onClick={shoot} aria-label="Take the photo"><span /></button>
       </div>
       <div className="chips" role="group" aria-label="Look">
-        {LOOKS.map((l, i) => (
-          <button key={l.name} className="chip" aria-pressed={i === look} onClick={() => pick(i)}>{l.name}</button>
+        {LOOKS.map((_, i) => (
+          <button key={LOOK_NAMES[i]} className="chip" aria-pressed={i === look} onClick={() => pick(i)}>{LOOK_NAMES[i]}</button>
         ))}
       </div>
       <div className="prints" aria-live="polite">
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} mode="popLayout">
           {shots.map((s, i) => (
             <motion.figure
               key={s.id}
@@ -197,13 +196,14 @@ export default function PitikDemo() {
               style={{ zIndex: 5 - i }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- a data URL made a moment ago */}
-              <img src={s.src} alt={`Your photo, ${s.look} look`} draggable={false} />
-              <figcaption>{s.caught ? "Got the jeepney!" : s.look}</figcaption>
+              <img src={s.src} alt={`Your photo, ${LOOK_NAMES[s.look]} look`} draggable={false} />
+              <figcaption>{LOOK_NAMES[s.look]}</figcaption>
             </motion.figure>
           ))}
         </AnimatePresence>
         {shots.length === 0 && <p className="demo-note">Wait for the jeepney, then press the shutter. Five looks here, 37 in the app.</p>}
       </div>
+      <HandIn stop="pitik" answer={shots[0] && { look: shots[0].look, offset: shots[0].offset }}>Hand over the last photo</HandIn>
     </div>
   );
 }

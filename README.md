@@ -13,25 +13,36 @@ engineer from Cebu City, Philippines. Live at
 | UI | React 19 |
 | Styling | Tailwind CSS v4 + CSS custom properties |
 | Animation | Motion (formerly Framer Motion) · hand-drawn SVG · Canvas |
-| Email | Resend (`/api/contact`) |
+| Back end | Route handlers (`/api/shift`, `/api/contact`), Resend for email |
 | Analytics | Vercel Analytics |
 | Hosting | Vercel |
 
 ## The ride
 
 The homepage is a jeepney trip across Cebu. Scrolling drives; the route runs from dawn at the first stop to
-night at the last, and every project is a billboard-sized fare ticket with a playable miniature of what it does:
+night at the last, and every project is a billboard-sized fare ticket. You're the conductor, and each project is a passenger with a job:
 
-| Stop | What you can do there |
-|---|---|
-| Pitik | Photograph a live scene through per-pixel lookup-table looks |
-| Frag Avenue | Re-weight five scores and watch the ranking explain itself (from an earlier version of the app) |
-| Komyut ta Bai | Plan a trip with Dijkstra on a map of the province |
-| IrregSkolar | Pass subjects and see what each one unlocks |
-| IskoArena | Call intramurals matches and watch the season re-rank |
-| San Bidet Cebu | Hose down a wall |
+| Stop | The job | How the server judges it |
+|---|---|---|
+| Pitik | Photograph the jeepney in the look they describe | Look and framing. The photo stays in the browser; two numbers are sent |
+| Frag Avenue | Set five weights so their bottle wins | Your lead against the best of all 3,125 settings |
+| Komyut ta Bai | Build the fastest trip around a closed road | Dijkstra |
+| IrregSkolar | Plan the fewest semesters to the thesis | Prerequisite checks, then breadth-first search over bitmasks |
+| IskoArena | Call four finals so their college wins the season | IskoArena's own standings rule |
+| San Bidet Cebu | Hose the wall clean, then moderate the reports under it | Bounds, ratings and haversine distance to approved pins |
 
-Playing a demo boards its passenger and punches its number out of every ticket. The demos use sample data and say so on the ticket.
+A finished job pays up to ₱20, boards its passenger and punches its number out of every ticket. "Behind the counter" shows
+what was sent and each step the judge took. The jobs use sample data and say so.
+
+### The shift
+
+The game's back end is in [`src/lib/shift`](src/lib/shift), without a database:
+
+- **Jobs** ([`jobs.ts`](src/lib/shift/jobs.ts)) are dealt from the date in Cebu, so everyone gets the same six each day. Only solvable puzzles are dealt.
+- **`GET /api/shift`** returns today's jobs. **`POST /api/shift/<stop>`** takes `{ day, answer, pass? }`, checks the answer's shape and works it out again ([`judge.ts`](src/lib/shift/judge.ts)).
+- **The pass** ([`pass.ts`](src/lib/shift/pass.ts)) is the whole shift in one HMAC-signed string. It is also the address of a shareable ticket at `/shift/<pass>`, with its own preview image. An edited one gets a 404.
+
+`npm test` deals a year of shifts and plays every job. The one-file version has no server, so it judges in the page.
 
 `←` / `→` drive one stop at a time, every stop is a link (`/#komyut-ta-bai`), and clicking the jeepney honks.
 Small windows, phones and `prefers-reduced-motion` get the same stops as an ordinary vertical page; the
@@ -46,7 +57,7 @@ there is no graphics hardware.
 
 Everything in [`src/components/ride`](src/components/ride) is driven by one sprung scroll value in `Ride.tsx`.
 To add a project, put it in `src/lib/data/projects.ts`, add its id to `STOPS` and `PLAYABLE`, a demo to
-`DEMOS`, and its page to `src/lib/data/writeups.ts`.
+`DEMOS`, a rider to `Riders.tsx`, a job to `jobs.ts` and `judge.ts`, and its page to `src/lib/data/writeups.ts`.
 
 The other boards cover data and automation work, experience, education and certifications, and contact.
 
@@ -93,6 +104,7 @@ opens the `.docx` as a picture because it looks at the first bytes; unzip and re
 ```bash
 npm install
 npm run dev          # http://localhost:3000
+npm test             # the shift: puzzles, judging and signatures
 ```
 
 Optional environment variables — see [`.env.example`](.env.example):
@@ -100,6 +112,7 @@ Optional environment variables — see [`.env.example`](.env.example):
 | Variable | Needed for |
 |---|---|
 | `RESEND_API_KEY` | Delivering contact-form messages |
+| `SHIFT_SECRET` | Signing shift tickets with a key of their own. Without it the key is derived from `RESEND_API_KEY`, and without either, tickets last until the next deploy |
 | `GOOGLE_SITE_VERIFICATION` | Proving ownership to Google Search Console |
 
 ## Checks

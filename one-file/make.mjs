@@ -67,15 +67,15 @@ const app = await bundle({
 
 const FACES = [
   ["sign", "shrikhand-latin-400", 400], ["road", "familjen-grotesk-latin-400", 400], ["road", "familjen-grotesk-latin-600", 600],
-  ["road", "familjen-grotesk-latin-700", 700], ["plate", "sofia-sans-extra-condensed-latin-700", 700],
+  ["road", "familjen-grotesk-latin-700", 700], ["plate", "sofia-sans-extra-condensed-latin-700", 700], ["peso", "familjen-grotesk-peso-700", 700],
 ];
 const fonts = await Promise.all(FACES.map(async ([family, file, weight]) => {
   const woff2 = await readFile(at("src/app/fonts", `${file}-normal.woff2`), "base64");
-  return `@font-face{font-family:${family};font-weight:${weight};src:url(data:font/woff2;base64,${woff2}) format("woff2")}`;
+  return `@font-face{font-family:${family};font-weight:${weight};${family === "peso" ? "unicode-range:U+20B1;" : ""}src:url(data:font/woff2;base64,${woff2}) format("woff2")}`;
 }));
 const sheets = await Promise.all([at("src/app/globals.css"), at("src/components/ride/ride.css"), path.join(HERE, "faces.css")].map((f) => readFile(f, "utf8")));
 const { css: styles } = await postcss([tailwind({ optimize: true })]).process(sheets.join("\n"), { from: at("src/app/globals.css") });
-const css = `${fonts.join("")}:root{--ff-sign:sign;--ff-road:road;--ff-plate:plate}${styles}`;
+const css = `${fonts.join("")}:root{--ff-peso:peso;--ff-sign:sign;--ff-road:road;--ff-plate:plate}${styles}`;
 
 const title = `${personal.name.replace(" A. ", " ")}, Software Developer in Cebu`;
 const head = `<meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>`;
