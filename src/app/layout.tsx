@@ -2,32 +2,17 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
-import { RIDE_QUERY } from "@/lib/ride";
+import { RIDE_QUERY, WIDE_QUERY } from "@/lib/ride";
 import { NAME, SITE } from "@/lib/site";
 
-/* Self-hosted, one origin, preloaded. Shrikhand comes from hand-painted shopfronts; Sofia Sans prints the ticket numbers. */
-const sign = localFont({
-  src: "./fonts/shrikhand-latin-400-normal.woff2",
-  variable: "--ff-sign",
-  weight: "400",
+/* Overpass was drawn for road signs. One variable file covers every weight. */
+const sans = localFont({
+  src: "./fonts/overpass-latin-wght-normal.woff2",
+  variable: "--ff-sans",
+  weight: "100 900",
   display: "swap",
 });
-const road = localFont({
-  src: [
-    { path: "./fonts/familjen-grotesk-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/familjen-grotesk-latin-600-normal.woff2", weight: "600" },
-    { path: "./fonts/familjen-grotesk-latin-700-normal.woff2", weight: "700" },
-  ],
-  variable: "--ff-road",
-  display: "swap",
-});
-const plate = localFont({
-  src: "./fonts/sofia-sans-extra-condensed-latin-700-normal.woff2",
-  variable: "--ff-plate",
-  weight: "700",
-  display: "swap",
-});
-/* None of the three has a ₱, so this is Familjen Grotesk's, one glyph, ahead of them all. */
+/* It has no ₱, so this is Familjen Grotesk's, one glyph, ahead of it. */
 const peso = localFont({
   src: "./fonts/familjen-grotesk-peso-700-normal.woff2",
   variable: "--ff-peso",
@@ -37,11 +22,10 @@ const peso = localFont({
 });
 
 /**
- * Runs before first paint: picks the sideways layout (html.ride-h) when the
- * window is big enough and motion is welcome. Ride.tsx keeps it current. Only
- * the homepage rides; project pages scroll like any other.
+ * Runs before first paint and picks the homepage's layout, so nothing jumps
+ * when Ride.tsx takes over. See src/lib/ride.ts. Other pages scroll like any other.
  */
-const PRE_PAINT = `if(location.pathname==='/'&&matchMedia('${RIDE_QUERY}').matches)document.documentElement.classList.add('ride-h')`;
+const PRE_PAINT = `(function(c){c.add('has-js');if(location.pathname==='/'){if(matchMedia('${RIDE_QUERY}').matches)c.add('is-ride');if(matchMedia('${WIDE_QUERY}').matches)c.add('is-wide')}})(document.documentElement.classList)`;
 
 const TITLE = `${NAME}, Software Developer in Cebu`;
 const DESCRIPTION =
@@ -61,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffe3dd",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 
@@ -69,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${sign.variable} ${road.variable} ${plate.variable} ${peso.variable}`}
+      className={`${sans.variable} ${peso.variable}`}
       suppressHydrationWarning
     >
       <head>

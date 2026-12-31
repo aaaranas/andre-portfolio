@@ -39,10 +39,10 @@ function dice(seed: string) {
 type Dice = ReturnType<typeof dice>;
 
 const LOOK_ASKS: [look: number, ask: string][] = [
-  [1, "It's fiesta week! Give me the loudest colours you've got."],
-  [2, "Make it look like it fell out of my lola's photo album."],
-  [3, "It's noon, but I want it to feel like the last bus home."],
-  [4, "This is for the front page. Black and white, please."],
+  [1, "Photograph the jeepney in the loudest colours there are."],
+  [2, "Photograph the jeepney so it belongs in an old family album."],
+  [3, "Photograph the jeepney so that noon looks like late evening."],
+  [4, "Photograph the jeepney in black and white, for a front page."],
 ];
 
 /** Bottles that can win, but don't with the sliders where they start. */
@@ -147,27 +147,27 @@ export function jobsFor(day: string): Jobs {
 
   const jobs: Jobs = {
     day,
-    pitik: { look, ask: lookAsk, rule: "Pick the look they mean, then catch the jeepney dead centre." },
-    "frag-avenue": { bottle, ask: `I'm wearing ${bottle} today no matter what your ranking says. Make it win.`, rule: "Move the sliders until it leads. The bigger the lead, the better the fare." },
+    pitik: { look, ask: lookAsk, rule: "Pick the look that fits, then press the shutter when the jeepney is in the middle." },
+    "frag-avenue": { bottle, ask: `Make ${bottle} come out on top.`, rule: "The sliders say what matters most. A bigger lead pays more." },
     "komyut-ta-bai": {
       from, to, closed: [closed[0], closed[1]],
-      ask: `${from} to ${to}, as fast as you can. No ${closed[2]} between ${closed[0]} and ${closed[1]} today, though.`,
-      rule: "Build the trip leg by leg. The fastest way pays full fare.",
+      ask: `Find the fastest way from ${from} to ${to}. The ${closed[2]} between ${closed[0]} and ${closed[1]} isn't running today.`,
+      rule: "Pick each stop on the map. The fastest way pays full fare.",
     },
     irregskolar: {
       ...enrol,
-      ask: `I'm off track${enrol.passed.length ? "" : " and starting over"}. What's the soonest I can finish my thesis?`,
-      rule: `Up to ${enrol.load} subjects a semester. ${enrol.late} is only offered every second semester.`,
+      ask: "What's the fewest semesters it takes to finish the thesis?",
+      rule: `Take up to ${enrol.load} subjects a semester. ${enrol.late} is only offered every second semester.`,
     },
     iskoarena: {
       ...league,
-      ask: `Four finals left today. What has to happen for ${league.college} to win the season?`,
-      rule: "Tap a winner in each final. Every event pays 20, 15, 10 and 5 points by win rate.",
+      ask: `Four finals are left. Pick the winners that give ${league.college} the season.`,
+      rule: "Every event pays 20, 15, 10 and 5 points by win rate.",
     },
     "san-bidet-cebu": {
       reports,
-      ask: "Four new reports came in, and somebody made a mess of them. Which ones go on the map?",
-      rule: "Approve a report only if it's in Cebu, has a bidet, is rated 1 to 5, and isn't within 20 m of an approved pin.",
+      ask: "Four new reports are under this dirt. Wash the wall, then decide which ones go on the map.",
+      rule: "Approve one only if it's in Cebu, has a bidet, is rated 1 to 5, and is more than 20 m from an approved pin.",
     },
   };
   if (cache.size > 8) cache.clear();

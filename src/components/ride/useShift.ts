@@ -16,13 +16,11 @@ export function useShift(dealt: Jobs) {
   const [receipts, setReceipts] = useState<Partial<Record<PlayableId, Receipt>>>({});
   const [errors, setErrors] = useState<Partial<Record<PlayableId, string>>>({});
   const [busy, setBusy] = useState<PlayableId>();
-  /** True from the moment the sixth passenger gets on, not after a reload. */
-  const [party, setParty] = useState(false);
   const now = useRef(log);
 
   const deal = useCallback((j: Jobs) => {
     now.current = EMPTY;
-    setJobs(j); setLog(EMPTY); setReceipts({}); setErrors({}); setParty(false);
+    setJobs(j); setLog(EMPTY); setReceipts({}); setErrors({});
   }, []);
 
   useEffect(() => {
@@ -50,7 +48,6 @@ export function useShift(dealt: Jobs) {
       now.current = { fares, tries, pass };
       setLog(now.current);
       setReceipts((r) => ({ ...r, [stop]: receipt }));
-      if (fares.every(Boolean) && !before.fares.every(Boolean)) setParty(true);
       try { localStorage.setItem(KEY, JSON.stringify({ day: jobs.day, log: now.current })); } catch { /* not kept, still playable */ }
     } catch (e) {
       const stale = e instanceof Error && e.message === "stale";
@@ -62,5 +59,5 @@ export function useShift(dealt: Jobs) {
     }
   }, [jobs, deal]);
 
-  return { jobs, log, receipts, errors, busy, party, submit };
+  return { jobs, log, receipts, errors, busy, submit };
 }

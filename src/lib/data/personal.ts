@@ -9,6 +9,8 @@ export const personal = {
   githubUrl: "https://github.com/aaaranas",
   location: "Cebu City, Philippines",
   bio: "Fourth-year computer science at UP Cebu. I build web apps for people here in Cebu — getting across the province, getting enrolled, running a small business — and do the data work sitting behind them.",
+  /** The same, short enough to read before driving off. */
+  intro: "Fourth-year computer science at UP Cebu. I build web apps for people here: getting across the province, getting enrolled, running a small business. I also do the data work behind them.",
   portfolioUrl: "https://andre-milan-aranas.vercel.app/",
   // Availability shown in the hero status bar and on the contact section.
   availability: {

@@ -112,7 +112,7 @@ export const writeups: Record<string, Writeup> = {
   "san-bidet-cebu": {
     title: "San Bidet Cebu: find a toilet with a bidet in Cebu",
     summary: "San Bidet Cebu is a community map of toilets with a bidet in Cebu. Filter by open now, free or step-free, and get walking directions.",
-    screenshot: "San Bidet Cebu's ticket on this site, with four new reports under a dirty wall to hose down",
+    screenshot: "A tiled comfort-room wall on this site, half washed, with new San Bidet Cebu reports showing through the dirt",
     sections: [
       { heading: "What you can do with it", body: [
         "Browse the map or list without an account. Filter by open now, free, step-free or no purchase needed, and by type: spray hose, bidet seat or tabo. Then find the nearest one and get walking directions.",

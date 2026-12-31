@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "art": "node art/render.mjs",
     "one-file": "node one-file/make.mjs",
     "projects:changed": "node scripts/project-changes.mjs",
     "test": "esbuild src/lib/shift/shift.test.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/shift.test.mjs && node node_modules/.cache/shift.test.mjs"

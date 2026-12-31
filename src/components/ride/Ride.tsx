@@ -1,328 +1,447 @@
 "use client";
 /**
- * The ride: a portfolio you work a shift on. Each project is a passenger with
- * a job; useShift.ts keeps the score and src/lib/shift judges it.
+ * The ride: one long picture of Cebu, from the sea to the city at night and
+ * round to the next morning. Scrolling drives it sideways.
  *
- * One number drives everything. Scroll progress goes through a spring, and
- * the road, the wheels, the sky and the skyline are all functions of that
- * spring, so reversing or jumping mid-move never has an animation to wait for.
+ * One number drives everything. `x` follows the page's scroll, and the
+ * layers, the wheels, the light and each stop's words are all functions of it,
+ * so reversing or jumping never has an animation to wait for. It is written
+ * straight to the elements; React only hears about it when the stop changes.
  *
- * Layout has two modes, both from the same markup:
- *   sideways  (html.ride-h) the stops sit in one long row and vertical scroll
- *             drives past them. A spacer gives the page its scroll length.
- *   upright   phones, short windows and reduced motion: an ordinary page of
- *             stops, with the jeepney crossing the foot of the screen as a
- *             progress bar.
+ * The three layouts are described in lib/ride.ts. All use the same markup.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import {
-  AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent,
-  useReducedMotion, useScroll, useSpring, useTransform, useVelocity,
-} from "motion/react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { personal } from "@/lib/data/personal";
 import { projects } from "@/lib/data/projects";
 import { IN_FILE } from "@/lib/in-file";
-import { PLAYABLE, RIDE_QUERY, STOPS, type PlayableId } from "@/lib/ride";
+import { PLAYABLE, RIDE_QUERY, STOPS, WIDE_QUERY, type PlayableId, type StopId } from "@/lib/ride";
 import type { Jobs } from "@/lib/shift/jobs";
-import { RideContext } from "./context";
-import { useShift } from "./useShift";
+import { NAME, SITE, projectPath } from "@/lib/site";
 import { honk } from "./honk";
-import Jeep from "./Jeep";
-import Road, { groundScale } from "./Road";
-import World from "./World";
-import { ProjectBoard } from "./Board";
-import { Papers, SideStreets, Terminus, TripLog } from "./InfoBoards";
-import PitikDemo from "./stops/Pitik";
-import FragDemo from "./stops/Frag";
-import KomyutDemo from "./stops/Komyut";
-import IrregDemo from "./stops/Irreg";
-import IskoDemo from "./stops/Isko";
-import BidetDemo from "./stops/Bidet";
+import { ContactForm, ContactWords, CURRENT, DataBoard, DataSheet, DataWords, Faces, Fares, PapersBoard, PapersSheet, PapersWords, RolesBoard, RolesSheet, RoleWords } from "./info";
+import { HandIn, Judged, JobText, type Game, type Play } from "./jobs";
+import { Tiles } from "./Layers";
+import { Sheet } from "./Sheet";
+import { useShift } from "./useShift";
+import { useBidet } from "./games/bidet";
+import { useFrag } from "./games/frag";
+import { useIrreg } from "./games/irreg";
+import { useIsko } from "./games/isko";
+import { useKomyut } from "./games/komyut";
+import { usePitik } from "./games/pitik";
+import { ART, KOMYUT_APP, LAG, LENGTH, NIGHT, SHOTS, SIGNS, TILE, box } from "./world";
 
-const DEMOS: Record<PlayableId, { skin: string; Demo: () => React.ReactNode }> = {
-  pitik: { skin: "pitik", Demo: PitikDemo },
-  "frag-avenue": { skin: "frag", Demo: FragDemo },
-  "komyut-ta-bai": { skin: "komyut", Demo: KomyutDemo },
-  irregskolar: { skin: "irreg", Demo: IrregDemo },
-  iskoarena: { skin: "isko", Demo: IskoDemo },
-  "san-bidet-cebu": { skin: "bidet", Demo: BidetDemo },
-};
+/** How far the road moves for each pixel scrolled. */
+const RATE = 1.25;
+const LAST = STOPS.length - 1;
+const SLATS = 14;
+/** These two are painted on a wall rather than hung over the app, so there is nothing to turn round. */
+const ON_WALL: PlayableId[] = ["komyut-ta-bai", "san-bidet-cebu"];
 
-function subscribeMode(cb: () => void) {
-  const mq = matchMedia(RIDE_QUERY);
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
+const useQuery = (query: string, onServer: boolean) => useSyncExternalStore(
+  useCallback((heard) => {
+    const mq = matchMedia(query);
+    mq.addEventListener("change", heard);
+    return () => mq.removeEventListener("change", heard);
+  }, [query]),
+  () => matchMedia(query).matches,
+  () => onServer,
+);
+
+const isJob = (id: StopId): id is PlayableId => (PLAYABLE as readonly string[]).includes(id);
+const centre = ([x, , w]: readonly number[]) => x + w / 2;
+
+function useGames(play: Play): Record<PlayableId, Game> {
+  return {
+    pitik: usePitik(play),
+    "frag-avenue": useFrag(play),
+    "komyut-ta-bai": useKomyut(play),
+    irregskolar: useIrreg(play),
+    iskoarena: useIsko(play),
+    "san-bidet-cebu": useBidet(play),
+  };
 }
-/** The tyres touch about four fifths of the way down the road. */
-const WHEEL_GROUND = groundScale(0.81);
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
-/** The name, one painted letter at a time. Letters hop when touched. */
-function PaintedName() {
+/** The app's screen, painted on slats that turn edge-on to show the job behind. */
+function Shot({ id, name, open, near, onClick }: { id: StopId; name: string; open: boolean; near: boolean; onClick: () => void }) {
   return (
-    <h1 className="name" aria-label={personal.name}>
-      {["Andre", "Milan", "Arañas"].map((word, w) => (
-        <span key={word} className="name-word" aria-hidden="true">
-          {[...word].map((ch, i) => (
-            <motion.span
-              key={i} className="name-ch"
-              initial={{ y: -46, rotate: (i % 2 ? 1 : -1) * 9 }}
-              animate={{ y: 0, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 11, delay: 0.05 * i + 0.12 * w }}
-              whileHover={{ y: -14, rotate: i % 2 ? 7 : -7, transition: { type: "spring", stiffness: 700, damping: 9 } }}
-            >
-              {ch}
-            </motion.span>
-          ))}
-          {/* invisible in a flex row, but it keeps the name three words for anything reading the text */}
-          {" "}
-        </span>
+    <button className={`shot${open ? " is-open" : ""}`} onClick={onClick} tabIndex={open ? -1 : 0} aria-hidden={open} aria-label={`${name}'s screen. Take its job`}>
+      {Array.from({ length: SLATS }, (_, i) => (
+        <i key={i} style={{
+          left: `${(i / SLATS) * 100}%`, width: `${100 / SLATS + 0.05}%`, transitionDelay: `${i * 28}ms`,
+          backgroundImage: near ? `url(${SHOTS[id]})` : undefined, backgroundSize: `${SLATS * 100}% 100%`, backgroundPosition: `${(i / (SLATS - 1)) * 100}% 0`,
+        }} />
       ))}
-    </h1>
+    </button>
   );
 }
 
-/** Everyone's aboard: one burst of punched ticket paper. */
-function Fiesta() {
-  const bits = useMemo(
-    () => Array.from({ length: 46 }, (_, i) => ({
-      x: ((i * 37) % 100) - 50, r: (i * 83) % 720, d: (i % 9) * 0.05, s: 9 + (i % 5) * 3,
-      c: ["#ffa91f", "#ff5a6e", "#0d3b32", "#7fd8b0", "#ffc2c0", "#fff"][i % 6],
-    })), []);
+/** One place on the road, standing still, for the ordinary page. */
+function Still({ at, children }: { at: number; children?: React.ReactNode }) {
+  const shift = (lag: number) => ({ transform: `translateX(calc(50vw - var(--H) * ${(at - lag * (at - 1300)) / 1000}))` });
   return (
-    <div className="fiesta" aria-hidden="true">
-      {bits.map((b, i) => (
-        <motion.i key={i} style={{ width: b.s, height: b.s * 1.5, background: b.c }}
-          initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
-          animate={{ x: `${b.x}vw`, y: ["0vh", `${-45 - (i % 7) * 6}vh`, "30vh"], rotate: b.r, opacity: [1, 1, 0] }}
-          transition={{ duration: 2.8, delay: b.d, ease: "easeOut", times: [0, 0.35, 1] }} />
-      ))}
+    <div className="band">
+      <div className="lay" style={shift(LAG.far)}><Tiles layer="far" from={at - LAG.far * (at - 1300) - 1500} to={at - LAG.far * (at - 1300) + 1500} /></div>
+      {at < 9000 && <div className="lay" style={shift(LAG.name)}><b aria-hidden="true">{NAME}</b></div>}
+      <div className="lay" style={shift(0)}><Tiles layer="near" from={at - 1500} to={at + 1500} />{children}</div>
+      <div className="lay front" style={shift(0)}><Tiles layer="front" from={at - 1500} to={at + 1500} /></div>
     </div>
   );
 }
 
-export default function Ride({ jobs }: { jobs: Jobs }) {
-  const sideways = useSyncExternalStore(subscribeMode, () => matchMedia(RIDE_QUERY).matches, () => false);
-  const calm = useReducedMotion() ?? false;
-  const track = useRef<HTMLDivElement>(null);
-  const spacer = useRef<HTMLDivElement>(null);
-  const travel = useMotionValue(0);
-  const [active, setActive] = useState(0);
-  const shift = useShift(jobs);
-  const [menu, setMenu] = useState(false);
+type Open = "stops" | "faces" | "contact" | "data" | "experience" | "papers" | `job:${PlayableId}` | `why:${PlayableId}`;
 
-  /* ── measure: how far is it from the first stop to the last? ── */
+export default function Ride({ jobs }: { jobs: Jobs }) {
+  const rides = useQuery(RIDE_QUERY, true);
+  const wide = useQuery(WIDE_QUERY, true);
+  const shift = useShift(jobs);
+  const games = useGames({ shift, wide });
+  const [active, setActive] = useState(0);
+  /** Screens arrive one stop ahead of the visitor. */
+  const [reach, setReach] = useState(1);
+  const [turned, setTurned] = useState<Partial<Record<PlayableId, boolean>>>({});
+  const [work, setWork] = useState(0);
+  const [role, setRole] = useState(CURRENT);
+  const [sheets, setSheets] = useState<Open[]>([]);
+  const show = (s: Open) => setSheets((all) => [...all.filter((o) => o !== s), s]);
+  const hide = (s: Open) => setSheets((all) => all.filter((o) => o !== s));
+
+  const view = useRef<HTMLElement>(null);
+  const length = useRef<HTMLDivElement>(null);
+  /** Set by the drive below: takes the page to a stop. */
+  const drive = useRef<(stop: number, instant?: boolean) => void>(() => {});
+  const here = useRef(0);
+
   useEffect(() => {
-    document.documentElement.classList.toggle("ride-h", sideways);
-    const el = track.current;
-    const sp = spacer.current;
-    if (!el || !sp) return;
-    const measure = () => {
-      const far = sideways ? Math.max(0, el.scrollWidth - innerWidth) : 0;
-      sp.style.height = sideways ? `${far + innerHeight}px` : "0px";
-      travel.set(far);
+    const html = document.documentElement;
+    html.classList.toggle("is-ride", rides);
+    html.classList.toggle("is-wide", wide);
+    const root = view.current;
+    const post = length.current;
+    if (!root || !post) return;
+    const $ = <T extends HTMLElement = HTMLElement>(q: string) => root.querySelector<T>(q)!;
+    const words = [...root.querySelectorAll<HTMLElement>(".ledge")];
+    const arrive = (i: number) => {
+      here.current = i;
+      setActive(i);
+      setReach((r) => Math.max(r, i + 1));
     };
+
+    if (!rides) {
+      post.style.height = "";
+      words.forEach((w) => { w.style.transform = ""; });
+      html.classList.remove("is-night");
+      const tops = () => words.map((w) => w.parentElement!.getBoundingClientRect().top);
+      drive.current = (i) => scrollTo({ top: Math.max(0, tops()[i] + scrollY - 56), behavior: "instant" });
+      const onScroll = () => {
+        const at = tops().findLastIndex((t) => t < innerHeight * 0.4);
+        if (Math.max(0, at) !== here.current) arrive(Math.max(0, at));
+      };
+      addEventListener("scroll", onScroll, { passive: true });
+      if (here.current) drive.current(here.current);
+      return () => removeEventListener("scroll", onScroll);
+    }
+
+    const band = $(".band"), far = $(".lay.is-far"), name = $(".lay.is-name"), near = $(".lay.is-near"), front = $(".lay.front");
+    const jeep = $(".jeep"), body = $(".jeep img"), wheels = [...root.querySelectorAll<HTMLElement>(".jeep u")];
+    const tiles = [...root.querySelectorAll<HTMLImageElement>("img[data-src]")]
+      .map((el) => ({ el, from: Number(el.dataset.at), lag: far.contains(el) ? LAG.far : 0 }));
+    let unit = 1, seen = 0, end = 0, starts: number[] = [];
+    let x = -1, was = -1, raf = 0, last = 0, roll = 0;
+
+    const target = () => Math.min(end, scrollY * RATE);
+    const measure = () => {
+      const now = band.clientHeight / 1000;
+      if (now === unit && innerWidth === seen) return;
+      unit = now;
+      seen = innerWidth;
+      end = LENGTH * unit - seen;
+      starts = STOPS.map(({ id }) => {
+        if (id === "start") return 0;
+        const at = centre(id === "komyut-ta-bai" && !wide ? KOMYUT_APP : SIGNS[id]) * unit - seen / 2;
+        return Math.max(0, Math.min(end, at));
+      });
+      post.style.height = `calc(${end / RATE}px + 100lvh)`;
+      // A new window size moves every stop: stay at the same one.
+      if (x >= 0) drive.current(here.current, true);
+      was = -1;
+    };
+    drive.current = (i, instant) => {
+      const stop = Math.max(0, Math.min(LAST, i));
+      scrollTo({ top: starts[stop] / RATE, behavior: instant ? "instant" : "smooth" });
+      if (instant) x = target();
+    };
+
+    const frame = (t: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(50, t - last);
+      last = t;
+      const to = target();
+      x += (to - x) * (1 - Math.exp(-dt / 110));
+      if (Math.abs(to - x) < 0.1) x = to;
+      if (x === was) return;
+      const step = was < 0 ? 0 : x - was;
+      was = x;
+
+      far.style.transform = `translate3d(${-x * (1 - LAG.far)}px,0,0)`;
+      name.style.transform = `translate3d(${-x * (1 - LAG.name)}px,0,0)`;
+      near.style.transform = front.style.transform = `translate3d(${-x}px,0,0)`;
+      for (const { el, from, lag } of tiles) {
+        const left = (x * (1 - lag)) / unit, right = left + seen / unit;
+        if (!el.hasAttribute("src") && from < right + 4200 && from + TILE > left - 1500) el.src = el.dataset.src!;
+        el.style.visibility = from < right + 300 && from + TILE > left - 300 ? "" : "hidden";
+      }
+      roll += step / (unit * 32);
+      wheels.forEach((w) => { w.style.transform = `rotate(${roll}rad)`; });
+      body.style.transform = `translateY(${Math.sin(x / 46) * Math.min(2, Math.abs(step) / 6)}px)`;
+
+      // Each stop's words ride in with its sign, wait while you are there, and ride out again.
+      let at = 0;
+      starts.forEach((s, i) => {
+        const past = x - s;
+        const gap = Math.abs((starts[i + (past < 0 ? -1 : 1)] ?? s + Math.sign(past || 1) * 1e6) - s) || 1;
+        const hold = gap * 0.36;
+        const out = Math.min(seen * 1.1, Math.max(0, Math.abs(past) - hold) * (seen / (gap - 2 * hold)));
+        if (Math.abs(past) <= gap / 2) at = i;
+        words[i].style.transform = `translate3d(${-Math.sign(past) * out}px,0,0)`;
+      });
+      if (at !== here.current) arrive(at);
+      const middle = (x + seen / 2) / unit;
+      html.classList.toggle("is-night", middle > NIGHT[0] && middle < NIGHT[1]);
+      jeep.classList.toggle("is-lit", middle > NIGHT[0] && middle < NIGHT[1]);
+    };
+
     measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    if (here.current) drive.current(here.current, true);
+    x = target();
+    raf = requestAnimationFrame(frame);
     addEventListener("resize", measure);
     return () => {
-      ro.disconnect();
+      cancelAnimationFrame(raf);
       removeEventListener("resize", measure);
-      document.documentElement.classList.remove("ride-h");
+      html.classList.remove("is-night");
     };
-  }, [sideways, travel]);
+  }, [rides, wide]);
 
-  /* ── the one number ── */
-  const { scrollY, scrollYProgress } = useScroll();
-  const sprung = useSpring(scrollYProgress, { stiffness: 170, damping: 30, mass: 0.5, restDelta: 0.00005 });
-  const progress = calm ? scrollYProgress : sprung;
-  const distance = useTransform(() => (calm ? 0 : progress.get() * (travel.get() || 6000)));
-  const trackX = useTransform(() => -progress.get() * travel.get());
-
-  /* ── the jeepney ── */
-  const arrive = useMotionValue(-130);
-  useEffect(() => {
-    if (calm) { arrive.set(0); return; }
-    const run = animate(arrive, 0, { type: "spring", stiffness: 34, damping: 11, delay: 0.15 });
-    return () => run.stop();
-  }, [arrive, calm]);
-
-  // 1 at the first stop, 0 once under way.
-  const parked = useTransform(() => 1 - clamp01(distance.get() / (travel.get() ? 950 : 420)));
-  const jeepX = useTransform(() => {
-    const p = parked.get();
-    const x = sideways ? lerp(4, 43, p) : lerp(progress.get() * 62, 9, p);
-    return `${x + arrive.get()}vw`;
-  });
-  const jeepScale = useTransform(() => lerp(1, sideways ? 2.25 : 2.1, calm ? 0 : parked.get()));
-  const speed = useVelocity(distance);
-  const pitch = useSpring(useTransform(speed, [-3500, 0, 3500], [3.2, 0, -3.2]), { stiffness: 190, damping: 9 });
-  const bounce = useSpring(useTransform(() => Math.sin(distance.get() / 55) * Math.min(2.2, Math.abs(speed.get()) / 500)), { stiffness: 500, damping: 14 });
-  // Wheels roll without slipping: ground covered under the tyres, over their radius.
-  // Summed step by step because the jeepney shrinks as it pulls away.
-  const spin = useMotionValue(0);
-  const ground = useTransform(() => distance.get() * WHEEL_GROUND + (parseFloat(jeepX.get()) / 100) * (typeof window === "undefined" ? 0 : innerWidth));
-  useMotionValueEvent(ground, "change", (g) => {
-    const step = g - (ground.getPrevious() ?? g);
-    const width = document.querySelector<HTMLElement>(".jeep")?.offsetWidth ?? 0;
-    const radius = (width * jeepScale.get() * 29) / 520;
-    if (radius) spin.set(spin.get() + (step / radius) * (180 / Math.PI));
-  });
-  const lights = useTransform(progress, [0.68, 0.8], [0, 1]);
-  const dashes = useTransform(distance, (d) => -(d % 160));
-
-  /* ── which stop are we at? ── */
-  const stopTops = useCallback(() => {
-    return STOPS.map(({ id }) => {
-      const el = document.getElementById(id);
-      if (!el) return 0;
-      if (!sideways) return el.getBoundingClientRect().top + window.scrollY - 76;
-      const mid = el.offsetLeft + el.offsetWidth / 2 - innerWidth / 2;
-      return Math.max(0, Math.min(travel.get(), mid));
-    });
-  }, [sideways, travel]);
-
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const tops = stopTops();
-    const reach = innerHeight * (sideways ? 0.5 : 0.4);
-    let at = 0;
-    tops.forEach((t, i) => { if (y >= t - reach) at = i; });
-    // The last stops can share a scroll limit on tall screens.
-    if (y >= document.documentElement.scrollHeight - innerHeight - 4) at = STOPS.length - 1;
-    setActive(at);
-  });
-
-  const goTo = useCallback((id: string, behavior: ScrollBehavior = calm ? "instant" : "smooth") => {
-    const i = STOPS.findIndex((s) => s.id === id);
-    if (i < 0) return;
-    scrollTo({ top: stopTops()[i], behavior });
-  }, [calm, stopTops]);
-
-  const visit = (e: React.MouseEvent, id: string) => {
+  const go = useCallback((i: number, instant?: boolean) => drive.current(i, instant), []);
+  const visit = (e: React.MouseEvent, id: StopId) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    history.pushState(null, "", id === "sakay" ? location.pathname : `#${id}`);
-    setMenu(false);
-    goTo(id);
+    const i = STOPS.findIndex((s) => s.id === id);
+    history.pushState(null, "", i ? `#${id}` : location.pathname);
+    hide("stops");
+    go(i);
     document.getElementById(id)?.focus({ preventScroll: true });
   };
 
-  /* ── arriving on a deep link: get off at that stop ── */
+  /* ── an address with a stop in it, and the back button ── */
   useEffect(() => {
-    const id = location.hash.slice(1);
-    if (!id) return;
-    // Wait for the sign lettering: the fallback face wraps differently, which
-    // moves every stop below it.
-    let live = true;
-    let frame = 0;
-    void document.fonts.ready.then(() => {
-      if (live) frame = requestAnimationFrame(() => goTo(id, "instant"));
-    });
-    return () => { live = false; cancelAnimationFrame(frame); };
-  }, [goTo]);
+    const follow = (instant: boolean) => {
+      const i = STOPS.findIndex((s) => s.id === location.hash.slice(1));
+      if (i > 0) go(i, instant);
+    };
+    const frame = requestAnimationFrame(() => follow(true));
+    const onPop = () => follow(false);
+    addEventListener("popstate", onPop);
+    return () => { cancelAnimationFrame(frame); removeEventListener("popstate", onPop); };
+  }, [go]);
 
-  /* ── a rotated tablet or resized window changes layout: stay at the same stop ── */
-  const here = useRef(0);
-  useEffect(() => { here.current = active; }, [active]);
-  const layout = useRef(sideways);
+  /* ── keyboard: the arrows drive a stop at a time, and tabbing to something off screen drives there ── */
   useEffect(() => {
-    if (layout.current === sideways) return;
-    layout.current = sideways;
-    const id = STOPS[here.current].id;
-    const frame = requestAnimationFrame(() => goTo(id, "instant"));
-    return () => cancelAnimationFrame(frame);
-  }, [sideways, goTo]);
-
-  /* ── keyboard: ← → drive a stop at a time; tabbing off-screen brings the stop along ── */
-  useEffect(() => {
-    if (!sideways) return;
+    if (!rides) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if ((e.target as HTMLElement).closest?.("input, textarea, select")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
+      if ((e.target as HTMLElement).closest?.("input, textarea")) return;
       const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (!step) return;
       e.preventDefault();
-      goTo(STOPS[Math.max(0, Math.min(STOPS.length - 1, active + step))].id);
+      go(Math.max(0, Math.min(LAST, here.current + step)));
     };
     const onFocus = (e: FocusEvent) => {
       const el = e.target as HTMLElement;
-      const stop = el.closest?.<HTMLElement>(".stop");
-      if (!stop || el === stop) return;
-      const r = el.getBoundingClientRect();
-      if (r.left < 0 || r.right > innerWidth) goTo(stop.id, "instant");
+      const stop = Number(el.closest<HTMLElement>("[data-stop]")?.dataset.stop ?? -1);
+      if (stop >= 0 && stop !== here.current && el.matches(":focus-visible")) go(stop, true);
     };
     addEventListener("keydown", onKey);
     addEventListener("focusin", onFocus);
     return () => { removeEventListener("keydown", onKey); removeEventListener("focusin", onFocus); };
-  }, [sideways, active, goTo]);
+  }, [rides, go]);
 
-  const { log } = shift;
-  const aboard = useMemo(() => PLAYABLE.filter((_, i) => log.fares[i] > 0), [log]);
-  const fares = log.fares.reduce((a, b) => a + b, 0);
+  const total = shift.log.fares.reduce((a, b) => a + b, 0);
+  const paid = shift.log.fares.filter(Boolean).length;
+  const resume = IN_FILE
+    ? <button onClick={() => show("faces")}>Résumé</button>
+    : <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a>;
+
+  const take = (id: PlayableId) => {
+    if (wide) setTurned({ ...turned, [id]: true });
+    else show(`job:${id}`);
+  };
+  const playing = (id: PlayableId) => wide && (ON_WALL.includes(id) || !!turned[id]);
+
+  /** What hangs on a stop's sign. */
+  const face = (id: StopId) => {
+    if (isJob(id)) {
+      const p = projects.find((q) => q.id === id)!;
+      const { board, poster } = games[id];
+      if (ON_WALL.includes(id)) return wide ? <div className="board">{board}</div> : <button className="poster" onClick={() => take(id)} aria-label={`Take ${p.name}'s job`}>{poster}</button>;
+      return (
+        <>
+          {playing(id) && <div className="board">{board}</div>}
+          <Shot id={id} name={p.name} open={playing(id)} near={!rides || STOPS.findIndex((s) => s.id === id) <= reach} onClick={() => take(id)} />
+        </>
+      );
+    }
+    if (id === "contact") return wide ? <div className="board"><ContactForm /></div> : <button className="poster is-hello" onClick={() => show("contact")}>Say hello</button>;
+    if (id === "data") return <div className="board"><DataBoard at={work} onPick={setWork} /></div>;
+    if (id === "experience") return <div className="board"><RolesBoard at={role} onPick={setRole} /></div>;
+    return <div className="board"><PapersBoard /></div>;
+  };
+
+  const sign = (id: StopId, i: number) => id !== "start" && (
+    <div key={id} className="sign" data-stop={i} style={box(SIGNS[id])}>{face(id)}</div>
+  );
+  const komyut = projects.find((p) => p.id === "komyut-ta-bai")!;
+  const komyutApp = (
+    <a className="sign" data-stop="3" style={box(KOMYUT_APP)} href={komyut.live} target="_blank" rel="noopener noreferrer" aria-label={`Open ${komyut.name}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- hangs in the drawing */}
+      {(!rides || reach >= 3) && <img src={SHOTS["komyut-ta-bai"]} alt="" />}
+    </a>
+  );
+
+  /** The words under each stop. */
+  const words = (id: StopId, i: number) => {
+    if (id === "start") {
+      return (
+        <>
+          <h1>{NAME}</h1>
+          <div><p>{personal.intro}</p></div>
+          <div className="do">
+            <a className="go" href="#pitik" onClick={(e) => visit(e, "pitik")}>Start the ride</a>
+            <p>Every stop is something I built. Six have a job to do. A server checks it and pays a fare.</p>
+          </div>
+        </>
+      );
+    }
+    if (isJob(id)) {
+      const p = projects.find((q) => q.id === id)!;
+      const on = playing(id);
+      return (
+        <>
+          <div>
+            <h2>{p.name}</h2>
+            <p>{p.tagline.replace(" — ", ": ")}.</p>
+            <p className="row">
+              {p.live && <a href={p.live} target="_blank" rel="noopener noreferrer">Open the app</a>}
+              <a href={(IN_FILE ? SITE : "") + projectPath(p)}>How it works</a>
+              <a href={p.github} target="_blank" rel="noopener noreferrer">Source</a>
+            </p>
+          </div>
+          <div>
+            {on ? <JobText stop={id} game={games[id]} shift={shift} onWhy={() => show(`why:${id}`)} />
+              : <><p className="fine">Today&apos;s job</p><p className="ask">{shift.jobs[id].ask}</p>{shift.log.fares[i - 1] > 0 && <p><b>₱{shift.log.fares[i - 1]} paid.</b></p>}</>}
+          </div>
+          <div className="do">
+            {on ? <HandIn stop={id} game={games[id]} shift={shift} /> : <button className="go" onClick={() => take(id)}>Take the job</button>}
+            {on && !ON_WALL.includes(id) && <button onClick={() => setTurned({ ...turned, [id]: false })}>Back to the app&apos;s screen</button>}
+          </div>
+        </>
+      );
+    }
+    if (id === "data") return <><div><h2>Data + AI</h2><p><button className="link" onClick={() => show("data")}>Read about all five</button></p></div><DataWords at={work} /></>;
+    if (id === "experience") return <><div><h2>Experience</h2><p><button className="link" onClick={() => show("experience")}>See every role</button></p></div><RoleWords at={role} /></>;
+    if (id === "papers") {
+      return (
+        <>
+          <div><h2>Papers</h2><p>Certificates, school, and what I work with.</p></div><PapersWords />
+          <div className="do"><p>Mostly TypeScript, Next.js, Postgres, Python and n8n.</p><button onClick={() => show("papers")}>All my tools and certificates</button></div>
+        </>
+      );
+    }
+    return (
+      <>
+        <div><h2>Say hello</h2><p className="row">{resume}{IN_FILE && <button onClick={() => show("faces")}>This page is also a photo</button>}</p></div>
+        <ContactWords />
+        <div className="do">
+          {!wide && <button className="go" onClick={() => show("contact")}>Write to me</button>}
+          <Fares shift={shift} />
+        </div>
+      </>
+    );
+  };
+  const ledge = (id: StopId, i: number) => (
+    <section key={id} id={id} className={`ledge is-${id}`} data-stop={i} tabIndex={-1} aria-label={STOPS[i].name}>{words(id, i)}</section>
+  );
 
   return (
-    <RideContext.Provider value={{ aboard, fares, shift }}>
-      <div className="ride">
-        <a className="skip" href="#pitik" onClick={(e) => visit(e, "pitik")}>Skip to the projects</a>
-        <World progress={progress} distance={distance} />
-        <div className="road" aria-hidden="true"><motion.i style={{ x: dashes }} /><Road progress={progress} distance={distance} speed={speed} jeepX={jeepX} jeepScale={jeepScale} /></div>
+    <div className="ride">
+      <a className="skip" href="#pitik" onClick={(e) => visit(e, "pitik")}>Skip to the projects</a>
+      <nav className="route" aria-label="Stops">
+        <ol>
+          {STOPS.map((s, i) => (
+            <li key={s.id}><a href={i ? `#${s.id}` : "/"} onClick={(e) => visit(e, s.id)} aria-current={i === active ? "location" : undefined}>{s.name}</a></li>
+          ))}
+        </ol>
+        <button className="route-now" aria-haspopup="dialog" onClick={() => show("stops")}><b>{STOPS[active].name}</b> All stops</button>
+        <span className="route-cv">{resume}</span>
+        <b role="status" aria-label={`${total} pesos earned, ${paid} of ${PLAYABLE.length} jobs paid`}>₱{total}</b>
+      </nav>
 
-        <header className="map">
-          <a className="map-badge" href="#sakay" onClick={(e) => visit(e, "sakay")} aria-label="Back to the first stop">12K</a>
-          <button className="map-toggle" aria-expanded={menu} aria-controls="route" onClick={() => setMenu(!menu)}>
-            <b>{STOPS[active].name}</b> <span>{menu ? "Close" : "Stops"}</span>
-          </button>
-          <nav id="route" className={menu ? "is-open" : ""} aria-label="Stops">
-            <ol>
-              {STOPS.map((s, i) => (
-                <li key={s.id} className={i < active ? "is-past" : i === active ? "is-here" : ""}>
-                  <a href={`#${s.id}`} onClick={(e) => visit(e, s.id)} aria-current={i === active ? "location" : undefined}>
-                    <i aria-hidden="true">{i === active && <motion.b layoutId="here" transition={{ type: "spring", stiffness: 380, damping: 28 }} />}</i>
-                    <span>{s.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <span className="map-count" role="status">{aboard.length}/{PLAYABLE.length}<span> aboard</span>{fares > 0 && <b>₱{fares}</b>}</span>
-          {IN_FILE
-            ? <a className="map-link" href="#contact" onClick={(e) => visit(e, "contact")}>Résumé</a>
-            : <a className="map-link" href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a>}
-        </header>
-
-        <main className="stage">
-          <motion.div className="track" ref={track} style={{ x: trackX }}>
-            <section id="sakay" className="stop is-first" tabIndex={-1} aria-label="Start">
-              <PaintedName />
-              <div className="hero-copy">
-                <p>{personal.bio}</p>
-                <div className="hero-cta">
-                  <a className="btn is-big" href="#pitik" onClick={(e) => visit(e, "pitik")}>Sakay na! Hop on</a>
-                  <a className="btn is-paper" href="#experience" onClick={(e) => visit(e, "experience")}>Skip to my experience</a>
-                </div>
-                <p className="hero-hint">You&apos;re the conductor. Six passengers, six jobs, new every day, and a real server sets your fare.</p>
+      <main className="view" ref={view}>
+        {rides ? (
+          <>
+            <div className="band">
+              <div className="lay is-far"><Tiles layer="far" /></div>
+              <div className="lay is-name"><b aria-hidden="true">{NAME}</b></div>
+              <div className="lay is-near"><Tiles layer="near" />{komyutApp}{STOPS.map(({ id }, i) => sign(id, i))}</div>
+              <div className="lay front"><Tiles layer="front" /></div>
+              <div className="jeep">
+                <i aria-hidden="true" />
+                {/* eslint-disable-next-line @next/next/no-img-element -- drawn at its own size */}
+                <img src={ART.jeep} alt="" /><u /><u />
+                <button onClick={honk} aria-label="Honk" />
               </div>
-            </section>
-            {projects.map((p) => {
-              const d = DEMOS[p.id as PlayableId];
-              return d ? <ProjectBoard key={p.id} project={p} stop={p.id as PlayableId} skin={d.skin}><d.Demo key={shift.jobs.day} /></ProjectBoard> : null;
-            })}
-            <SideStreets />
-            <TripLog />
-            <Papers />
-            <Terminus />
-          </motion.div>
-        </main>
+            </div>
+            <div className="under">{STOPS.map(({ id }, i) => ledge(id, i))}</div>
+          </>
+        ) : STOPS.map(({ id }, i) => (
+          <div key={id} className="still">
+            <Still at={id === "start" ? 1300 : centre(SIGNS[id])}>{sign(id, i)}</Still>
+            {ledge(id, i)}
+          </div>
+        ))}
+      </main>
+      <div ref={length} aria-hidden="true" />
 
-        <div className="lane"><motion.div className="jeep" style={{ x: jeepX, scale: jeepScale }}>
-          <Jeep spin={spin} pitch={pitch} bounce={bounce} lights={lights} progress={progress} ground={ground} aboard={aboard} />
-          <button className="jeep-horn" onClick={() => { honk(); if (!calm) bounce.jump(-9); }} aria-label="Honk the horn" title="Beep beep" />
-        </motion.div></div>
-        <AnimatePresence>{shift.party && !calm && <Fiesta />}</AnimatePresence>
-      </div>
-      <div ref={spacer} aria-hidden="true" />
-    </RideContext.Provider>
+      <Sheet open={sheets.includes("stops")} onClose={() => hide("stops")} title="Stops">
+        <ol className="stops">
+          {STOPS.map((s, i) => (
+            <li key={s.id}><a href={i ? `#${s.id}` : "/"} onClick={(e) => visit(e, s.id)} aria-current={i === active ? "location" : undefined}>{s.name}{isJob(s.id) && shift.log.fares[i - 1] > 0 && <b>₱{shift.log.fares[i - 1]}</b>}</a></li>
+          ))}
+          <li>{resume}</li>
+        </ol>
+      </Sheet>
+      <Sheet open={sheets.includes("data")} onClose={() => hide("data")} title="Data + AI"><DataSheet /></Sheet>
+      <Sheet open={sheets.includes("experience")} onClose={() => hide("experience")} title="Experience"><RolesSheet /></Sheet>
+      <Sheet open={sheets.includes("papers")} onClose={() => hide("papers")} title="Papers"><PapersSheet /></Sheet>
+      {!wide && <Sheet open={sheets.includes("contact")} onClose={() => hide("contact")} title="Say hello"><ContactForm /></Sheet>}
+      {IN_FILE && <Sheet open={sheets.includes("faces")} onClose={() => hide("faces")} title="This page is also a photo"><Faces /></Sheet>}
+      {PLAYABLE.map((id) => {
+        const p = projects.find((q) => q.id === id)!;
+        const job = sheets.includes(`job:${id}`) && !wide, why = sheets.includes(`why:${id}`);
+        return [
+          !wide && (
+            <Sheet key={id} open={job} onClose={() => hide(`job:${id}`)} title={p.name} kind={`is-job is-${id}`}>
+              {job && <>
+                <div className="sheet-ask"><JobText stop={id} game={games[id]} shift={shift} onWhy={() => show(`why:${id}`)} /></div>
+                <div className="board">{games[id].board}</div>
+                <HandIn stop={id} game={games[id]} shift={shift} />
+              </>}
+            </Sheet>
+          ),
+          <Sheet key={`${id}-why`} open={why} onClose={() => hide(`why:${id}`)} title="How it was judged">{why && <Judged stop={id} shift={shift} />}</Sheet>,
+        ];
+      })}
+    </div>
   );
 }

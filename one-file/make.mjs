@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import postcss from "postcss";
+import sharp from "sharp";
 import tailwind from "@tailwindcss/postcss";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -30,10 +31,10 @@ const bundle = (options) => build({
 
 /* ── the data, as the site sees it ── */
 const data = await import("data:text/javascript," + encodeURIComponent(await bundle({
-  stdin: { contents: 'export * from "@/lib/data"; export * from "@/lib/boards"; export { RIDE_QUERY } from "@/lib/ride";', resolveDir: ROOT, loader: "ts" },
+  stdin: { contents: 'export * from "@/lib/data"; export * from "@/lib/boards"; export { RIDE_QUERY, WIDE_QUERY } from "@/lib/ride";', resolveDir: ROOT, loader: "ts" },
   format: "esm",
 })));
-const { personal, projects, roles, education, papers, skills, RIDE_QUERY } = data;
+const { personal, projects, roles, education, papers, skills, RIDE_QUERY, WIDE_QUERY } = data;
 
 /* ── resume.txt, in build.py's markup ── */
 const span = (s) => s.replaceAll(" · ", " – ");
@@ -60,22 +61,31 @@ const resume = [
 ].join("\n");
 
 /* ── site.html ── */
+/** The site's art at under half the size, written into the page itself. */
+const pictures = {
+  name: "pictures",
+  setup: ({ onLoad }) => onLoad({ filter: /\.webp$/ }, async ({ path: file }) => {
+    const { width } = await sharp(file).metadata();
+    const small = /jeep/.test(file) ? await readFile(file) : await sharp(file).resize(Math.round(width * 0.45)).webp({ quality: 62, alphaQuality: 70 }).toBuffer();
+    return { loader: "text", contents: `data:image/webp;base64,${small.toString("base64")}` };
+  }),
+};
 const app = await bundle({
   entryPoints: [path.join(HERE, "entry.tsx")], format: "iife", target: "es2020", jsx: "automatic",
+  plugins: [pictures],
   define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_IN_FILE": '"1"' },
 });
 
 const FACES = [
-  ["sign", "shrikhand-latin-400", 400], ["road", "familjen-grotesk-latin-400", 400], ["road", "familjen-grotesk-latin-600", 600],
-  ["road", "familjen-grotesk-latin-700", 700], ["plate", "sofia-sans-extra-condensed-latin-700", 700], ["peso", "familjen-grotesk-peso-700", 700],
+  ["sans", "overpass-latin-wght", "100 900"], ["peso", "familjen-grotesk-peso-700", 700],
 ];
 const fonts = await Promise.all(FACES.map(async ([family, file, weight]) => {
   const woff2 = await readFile(at("src/app/fonts", `${file}-normal.woff2`), "base64");
   return `@font-face{font-family:${family};font-weight:${weight};${family === "peso" ? "unicode-range:U+20B1;" : ""}src:url(data:font/woff2;base64,${woff2}) format("woff2")}`;
 }));
-const sheets = await Promise.all([at("src/app/globals.css"), at("src/components/ride/ride.css"), path.join(HERE, "faces.css")].map((f) => readFile(f, "utf8")));
+const sheets = await Promise.all([at("src/app/globals.css"), at("src/components/ride/ride.css")].map((f) => readFile(f, "utf8")));
 const { css: styles } = await postcss([tailwind({ optimize: true })]).process(sheets.join("\n"), { from: at("src/app/globals.css") });
-const css = `${fonts.join("")}:root{--ff-peso:peso;--ff-sign:sign;--ff-road:road;--ff-plate:plate}${styles}`;
+const css = `${fonts.join("")}:root{--ff-peso:peso;--ff-sans:sans}${styles}`;
 
 const title = `${personal.name.replace(" A. ", " ")}, Software Developer in Cebu`;
 const head = `<meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>`;
@@ -88,7 +98,7 @@ const head = `<meta name="viewport" content="width=device-width,initial-scale=1"
  */
 const boot = `addEventListener("load",function(){setTimeout(function(){
 var t=function(i){return document.getElementById(i).textContent},c=t("css"),a=t("app"),h=t("head");
-var d=matchMedia(${JSON.stringify(RIDE_QUERY)}).matches?' class="ride-h"':"";
+var d=' class="has-js'+(matchMedia(${JSON.stringify(RIDE_QUERY)}).matches?" is-ride":"")+(matchMedia(${JSON.stringify(WIDE_QUERY)}).matches?" is-wide":"")+'"';
 document.open();
 document.write('<!doctype html><html lang="en"'+d+'><head><meta charset="utf-8">'+h+"<style>"+c+"</style></head><body><div id=root></div><script>"+a+"<\\/script></body></html>");
 document.close()})})`;

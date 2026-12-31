@@ -68,7 +68,7 @@ test("malformed answers are refused", () => {
   bad("iskoarena", { winners: ["COS"] }); bad("san-bidet-cebu", { approve: [1, 1] }); bad("san-bidet-cebu", { approve: [7] });
 });
 
-test("a ticket survives the round trip and nothing else does", () => {
+test("a pass survives the round trip and nothing else does", () => {
   process.env.SHIFT_SECRET = "test";
   const shift = punch(punch(newShift(DAYS[0]), "pitik", 12), "pitik", 7);
   assert.deepEqual([shift.fares[0], shift.tries[0]], [12, 2]);

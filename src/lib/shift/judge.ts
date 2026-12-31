@@ -35,13 +35,13 @@ const JUDGES: Record<PlayableId, Judge> = {
     const framed = off < FRAME;
     const steps: Step[] = [
       ["Photo received", "None. It stayed in your browser, as it does in Pitik; only two numbers were sent"],
-      ["Look", `${LOOK_NAMES[look as number]}, ${look === want ? "a match" : "not what they asked for"}`],
+      ["Look", `${LOOK_NAMES[look as number]}, ${look === want ? "a match" : "not the one that fits"}`],
       ["Framing", `${off} px off centre, ${FRAME} allowed`],
     ];
-    if (look !== want) return { ok: false, fare: 0, say: framed ? "Nice framing, but that isn't the look I meant." : "That isn't the look I meant. And where's the jeepney?", steps };
-    if (!framed) return { ok: false, fare: 0, say: "Right look. Now get the jeepney in the frame!", steps };
+    if (look !== want) return { ok: false, fare: 0, say: framed ? "Good framing, but a different look fits better." : "A different look fits better, and the jeepney was out of the frame.", steps };
+    if (!framed) return { ok: false, fare: 0, say: "Right look. The jeepney was out of the frame, so try again.", steps };
     const fare = Math.max(8, FULL_FARE - Math.floor(off / 3));
-    return { ok: true, fare, say: fare === FULL_FARE ? "Dead centre. I'm framing this one!" : "That's the one. Salamat!", steps };
+    return { ok: true, fare, say: fare === FULL_FARE ? "Right look, and dead centre." : "Right look, a little off centre.", steps };
   },
 
   "frag-avenue"({ weights }, day) {
@@ -52,12 +52,12 @@ const JUDGES: Record<PlayableId, Judge> = {
     const steps: Step[] = [
       ["Scored again", `${bottle} ${mine > 0 ? `leads by ${mine.toFixed(1)}` : `trails by ${(-mine).toFixed(1)}`}`],
       ["Searched", `All ${best.tried.toLocaleString("en")} slider settings`],
-      ["Best lead possible", mine > 0 ? `${best.lead.toFixed(1)}, with ${best.weights.join(", ")}` : "Found. You'll see it once your bottle wins"],
+      ["Best lead possible", mine > 0 ? `${best.lead.toFixed(1)}, with ${best.weights.join(", ")}` : "Found. You'll see it once the bottle wins"],
     ];
-    if (mine <= 0) return { ok: false, fare: 0, say: `It isn't even first! Think about what ${bottle} is good at.`, steps };
+    if (mine <= 0) return { ok: false, fare: 0, say: `${bottle} isn't first yet. Look at which bar is its longest.`, steps };
     const share = mine / best.lead;
     const fare = 8 + Math.floor(12 * share + 1e-6);
-    return { ok: true, fare, say: fare === FULL_FARE ? "Nobody could have rigged it better." : "Ha! The numbers agree with me now.", steps };
+    return { ok: true, fare, say: fare === FULL_FARE ? "That's the biggest lead there is." : "It leads, though it could lead by more.", steps };
   },
 
   "komyut-ta-bai"({ path }, day) {
@@ -73,13 +73,13 @@ const JUDGES: Record<PlayableId, Judge> = {
       ["Legs checked", `${mine.length - 1}, all running today`],
       ["Your time", hm(total!)],
     ];
-    if (mine.at(-1) !== to) return { ok: false, fare: 0, say: `This isn't ${to}. Keep going!`, steps };
+    if (mine.at(-1) !== to) return { ok: false, fare: 0, say: `The trip stops before ${to}.`, steps };
     steps.push(["Dijkstra", `Settled ${best.settled.length} places: ${best.settled.join(", ")}`], ["Fastest", hm(best.total)]);
     const perfect = total === best.total;
     const fare = perfect ? FULL_FARE : Math.max(5, Math.min(17, Math.round((FULL_FARE * best.total) / total!) - 2));
     return {
       ok: true, fare, steps, reveal: { kind: "route", path: [from, ...best.legs.map((l) => l.to)], settled: best.settled },
-      say: perfect ? "Couldn't have gone faster. You know your island." : `We made it, but I hear there's a way that's ${total! - best.total} minutes shorter.`,
+      say: perfect ? "Nothing was faster. Dijkstra finds the same route." : `You got there, but another way was ${total! - best.total} minutes shorter.`,
     };
   },
 
@@ -109,7 +109,7 @@ const JUDGES: Record<PlayableId, Judge> = {
     ];
     return {
       ok: true, fare: Math.max(5, FULL_FARE - 6 * extra), steps,
-      say: extra ? `I graduate! Though it could be done ${extra === 1 ? "a semester" : `${extra} semesters`} sooner.` : "That's the soonest there is. See you at graduation!",
+      say: extra ? `That works, but it could be done ${extra === 1 ? "a semester" : `${extra} semesters`} sooner.` : "That's the fewest there is.",
     };
   },
 
@@ -127,8 +127,8 @@ const JUDGES: Record<PlayableId, Judge> = {
       ["Champion", top ?? "Nobody. Level on points and on events won"],
     ];
     const reveal: Reveal = { kind: "season", table: table.map(({ code, points }) => ({ code, points })) };
-    if (top === college) return { ok: true, fare: byTry(tries), say: `${college} take it with ${mine.points}! I'm telling everyone.`, steps, reveal };
-    return { ok: false, fare: 0, say: top ? `Then ${top} win it. There's another way.` : "Then nobody wins it outright. There's another way.", steps, reveal };
+    if (top === college) return { ok: true, fare: byTry(tries), say: `${college} win the season with ${mine.points} points.`, steps, reveal };
+    return { ok: false, fare: 0, say: top ? `That gives it to ${top}. Try other winners.` : "That leaves nobody ahead. Try other winners.", steps, reveal };
   },
 
   "san-bidet-cebu"({ approve }, day, tries) {
@@ -149,7 +149,7 @@ const JUDGES: Record<PlayableId, Judge> = {
       ...(ok ? reports.map((r): Step => [r.place, problem(r) ? `Rejected: ${problem(r)}` : "Approved"]) : []),
     ];
     return ok
-      ? { ok, fare: byTry(tries), say: "Map's clean, wall's clean. Limpyo!", steps }
+      ? { ok, fare: byTry(tries), say: "All four decisions are right.", steps }
       : { ok, fare: 0, say: `${right} of 4 are right. Read them once more.`, steps };
   },
 };

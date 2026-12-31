@@ -1,14 +1,18 @@
-/* A project's own page: its ticket, taken down off the posts and read up close. */
-.pp { min-height: 100dvh; background: radial-gradient(circle, #0d3b3217 1.1px, transparent 1.6px) 0 0 / 6px 6px, linear-gradient(#ffaea6, #ffe6dc 420px); padding: calc(var(--bar) + 22px) 12px 40px; }
-.pp-home { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 10px 0; }
-.pp-main { max-width: 940px; margin: 0 auto; background: var(--b-bg); color: var(--b-ink); padding: clamp(24px, 5vw, 48px); }
-.pp h1 { font: 400 clamp(44px, 10vw, 92px)/1 var(--f-sign); overflow-wrap: anywhere; }
-.pp-tag { font-weight: 600; font-size: clamp(19px, 2.6vw, 25px); line-height: 1.28; margin: 10px 0 4px; max-width: 30em; text-wrap: balance; }
-.pp-shot { display: block; width: 100%; height: auto; margin: 26px 0; border: 2px solid var(--ink); }
-.pp-lede { font-size: 19px; line-height: 1.5; max-width: 38em; }
-.pp section { margin-top: 30px; max-width: 42em; font-size: 17px; line-height: 1.55; }
-.pp section h2, .pp-next h2 { font-size: 28px; margin-bottom: 9px; text-wrap: balance; }
-.pp section p + p { margin-top: 11px; }
-.pp-next { margin-top: 40px; padding-top: 26px; border-top: 2px dashed var(--b-ink); }
-.pp-next li { padding: 8px 0; } .pp-next ul { margin-bottom: 18px; }
-.pp-next li a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* Pages beside the road: one project, or one day's fares. Same ink and type, ordinary scrolling. */
+.pp { min-height: 100dvh; padding-top: var(--top); background: #fff; color: var(--k); font-size: 18px; line-height: 1.5; }
+.pp .route a { font-weight: 700; } .pp .route a + a { margin-left: auto; font-weight: 400; }
+.pp-place { position: relative; overflow: hidden; height: clamp(230px, 46vw, 540px); --H: clamp(230px, 46vw, 540px); background: var(--y); }
+.pp-shot { position: absolute; display: block; object-fit: cover; object-position: 50% 0; }
+.pp-sum { position: absolute; display: grid; place-items: center; background: var(--w); font-weight: 900; font-size: calc(var(--H) * .46); letter-spacing: -.05em; line-height: 1; }
+.pp main { max-width: 1120px; margin: 0 auto; padding: 34px 20px 70px; }
+.pp h1 { font-size: clamp(44px, 8.4vw, 112px); line-height: .95; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.pp-tag { font-weight: 700; font-size: clamp(20px, 2.5vw, 28px); line-height: 1.25; margin: 14px 0 18px; max-width: 26em; text-wrap: balance; }
+.pp .row { align-items: center; gap: 10px 22px; }
+.pp-lede { font-size: 20px; margin-top: 30px; max-width: 36em; }
+.pp section { margin-top: 38px; max-width: 40em; } .pp section h2, .pp-next h2 { font-size: 30px; margin-bottom: 10px; }
+.pp section p + p { margin-top: 11px; } .pp section li { padding: 7px 0 4px; border-top: 1px solid var(--mute); }
+.pp-next { margin-top: 56px; padding-top: 24px; border-top: 3px solid var(--k); }
+.pp-next li { padding: 9px 0 6px; } .pp-next li + li { border-top: 1px solid var(--mute); } .pp-next ul { margin-bottom: 24px; }
+.pp-next li a { font-size: 22px; margin-right: 8px; }
+.sh-rows { margin: 26px 0; max-width: 640px; } .sh-rows li { display: grid; grid-template-columns: 1fr auto 64px; gap: 14px; align-items: baseline; padding: 12px 0 7px; border-top: 1px solid var(--mute); } .sh-rows b { font-size: 26px; font-weight: 800; text-align: right; }
+.pp .go { margin-top: 24px; } .pp main > p { max-width: 36em; }

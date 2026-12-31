@@ -1,15 +1,18 @@
 import Link from "next/link";
+import { Place } from "@/components/ride/Place";
+import { NAME } from "@/lib/site";
 import "@/components/ride/ride.css";
 import "@/app/projects/[id]/project.css";
 
-export default function FakeTicket() {
+export default function NotOurs() {
   return (
     <div className="ride pp">
-      <header className="map"><Link className="map-badge" href="/" aria-label="Home">12K</Link></header>
-      <main className="pp-main skin-ticket sh">
-        <h1 className="pb-name">Fake ticket!</h1>
-        <p className="pp-tag">The signature on this one doesn&apos;t match its numbers. The link may be cut short or edited, or too old to check.</p>
-        <Link className="btn is-big" href="/#pitik">Earn a real one</Link>
+      <header className="route"><Link href="/">{NAME}</Link></header>
+      <Place stop="contact" face={(style) => <div className="pp-sum" style={style} aria-hidden="true">404</div>} />
+      <main>
+        <h1>This link doesn&apos;t check out</h1>
+        <p className="pp-tag">Its signature doesn&apos;t match its numbers. It may be cut short, edited, or too old to check.</p>
+        <Link className="go" href="/#pitik">Do today&apos;s jobs</Link>
       </main>
     </div>
   );

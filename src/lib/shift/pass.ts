@@ -1,11 +1,11 @@
 /**
- * The conductor's ticket: a whole shift in one signed string.
+ * A whole day's work in one signed string.
  *
  *   20261230.20-15-0-0-0-0.1-2-0-0-0-0.<signature>
  *   date     fares          tries       HMAC-SHA256, first 16 bytes
  *
  * There is no database. The visitor carries the state and the signature stops
- * them editing it. They can still go back to an older ticket of their own,
+ * them editing it. They can still go back to an older one of their own,
  * which is a fair trade for a game with nothing to store.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -31,7 +31,7 @@ export function write({ day, fares, tries }: Shift) {
   return `${body}.${sign(body).toString("base64url")}`;
 }
 
-/** The shift on a ticket, or undefined if it isn't one of ours. */
+/** The day in a pass, or undefined if it isn't one of ours. */
 export function read(code: unknown): Shift | undefined {
   const m = typeof code === "string" && code.length < 90 ? SHAPE.exec(code) : null;
   if (!m) return undefined;
