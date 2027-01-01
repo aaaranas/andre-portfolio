@@ -20,11 +20,13 @@ export const writeups: Record<string, Writeup> = {
     sections: [
       { heading: "What you can do with it", body: [
         "Open it and the camera is already running. Turn the dial to pick a camera, each with its own look, and press the shutter. There is no confirmation screen and no account to make.",
-        "The photobooth has ten strip layouts. It counts you in, fires on its own until the strip is full, then lets you choose the paper, caption and date before you save it. It also records the whole session as a short clip with sound.",
-        "A roll keeps one evening's photos together. A disposable roll has a fixed number of shots and hides them until it develops.",
+        "Hold the shutter and the burst is kept with the photo as a looping clip. Double exposure puts two presses on one frame. Most film looks add light leaks, dust and scratches, different in every photo.",
+        "The photobooth has ten strip layouts. It counts you in, fires on its own until the strip is full, then lets you choose the paper, caption and date before you save it. You can retake one shot, or print two copies on a 4x6 sheet. It also records the session as a short clip with sound, which plays inside the strip's own frames.",
+        "In party mode it stands on a table. Each group taps once, and the booth saves their strip and gets ready for the next one.",
+        "A roll keeps one evening's photos together. A disposable roll has a fixed number of shots and hides them until it develops. Any roll can be made into a poster or saved all at once, and you can write a note on the back of a photo.",
       ] },
       { heading: "How the filters work", body: [
-        "A filter in Pitik is data, not code: a plain object of settings such as temperature, grain and fade. Two renderers read the same object. The live preview uses the graphics card on every frame, and the saved photo is processed pixel by pixel at full resolution.",
+        "A filter in Pitik is data, not code: a plain object of settings such as temperature, grain and fade. Three renderers read the same object. The live preview uses the graphics card on every frame, clips are coloured frame by frame as they are made, and the saved photo is processed pixel by pixel at full resolution.",
         "The colour steps are baked into three 256-entry lookup tables before the pixel loop starts, which keeps exporting a 12-megapixel photo fast. A test checks that each of the 37 presets looks visibly different from the unfiltered photo.",
       ] },
       { heading: "Where the photos live", body: [
